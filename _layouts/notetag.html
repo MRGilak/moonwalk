@@ -2,9 +2,9 @@
 layout: default
 ---
 
-<article class="note note-tag" data-aos="fade-up" data-aos-duration="1000">
+<article class="note note-tag surface" data-aos="fade-up" data-aos-duration="1000">
   <header>
-    <a href="{{ "/notes/" | relative_url }}">{{ site.theme_config.back_home_text }}</a>
+    <a class="back-link" href="{{ "/notes/" | relative_url }}">{{ site.theme_config.back_home_text }}</a>
     <h1>#{{ page.tag }}</h1>
     <p class="meta">{{ page.count }} note{% if page.count != 1 %}s{% endif %}</p>
   </header>

@@ -1,13 +1,19 @@
 {% assign sorted_notes = site.notes | sort: "date" | reverse %}
-{% assign recent_notes = sorted_notes | slice: 0, 5 %}
+{% assign recent_notes = sorted_notes | slice: 0, 6 %}
 
-<ul class="post-list">
+<ul class="note-grid">
   {% for note in recent_notes %}
-    <li class="post-list-item" data-aos="fade-left" data-aos-delay="{{ forloop.index0 | times: 80 }}">
-      <p class="post-meta">
-        {{ note.date | date: site.theme_config.date_format }}
-        • <a href="{{ note.url | relative_url }}">{{ note.title }}</a>
-      </p>
+    {%- assign _folder = note.path | remove_first: "_notes/" | split: "/" | first -%}
+    <li class="note-tile surface reveal" data-aos="fade-up" data-aos-delay="{{ forloop.index0 | times: 70 }}">
+      <a href="{{ note.url | relative_url }}">
+        <span class="note-tile__meta">{{ _folder }} · {{ note.date | date: "%b %-d, %Y" }}</span>
+        <span class="note-tile__title">{{ note.title }}</span>
+        {% if note.tags %}
+          <span class="note-tile__tags">
+            {% for t in note.tags limit: 3 %}<span class="chip">#{{ t }}</span>{% endfor %}
+          </span>
+        {% endif %}
+      </a>
     </li>
   {% endfor %}
 </ul>

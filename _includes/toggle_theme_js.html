@@ -12,24 +12,26 @@
       }, 1000);
     }
 
-    // Attach the toggle handler once the button exists (it is rendered in the body)
-    window.addEventListener('load', function () {
+    function sync(button) {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      button.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    }
+
+    // Attach as soon as the DOM is parsed (the button lives in the app bar),
+    // instead of waiting for every image/video to finish loading.
+    document.addEventListener('DOMContentLoaded', function () {
       var button = document.querySelector('.theme-toggle');
       if (!button) return;
+      sync(button);
 
       button.addEventListener('click', function () {
         var theme = document.documentElement.getAttribute('data-theme');
-        if (theme === 'dark') {
-          transition();
-          document.documentElement.setAttribute('data-theme', 'light');
-          localStorage.setItem('theme', 'light');
-        } else {
-          transition();
-          document.documentElement.setAttribute('data-theme', 'dark');
-          localStorage.setItem('theme', 'dark');
-        }
+        var next = theme === 'dark' ? 'light' : 'dark';
+        transition();
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        sync(button);
       });
     });
   })();
 </script>
-

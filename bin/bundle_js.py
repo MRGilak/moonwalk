@@ -4,7 +4,7 @@
 Usage:  python bin/bundle_js.py
 
 Bundles:
-  assets/js/bundle-core.js  <- fenced-code, card-tilt, reading-progress,
+  assets/js/bundle-core.js  <- fenced-code, fluent, reading-progress,
                                back-to-top, copy-citation, lazy-images, lazy-video
   assets/js/bundle-home.js  <- parallax, typing-animation
 
@@ -20,7 +20,7 @@ JS = ROOT / "assets" / "js"
 BUNDLES = {
     "bundle-core.js": [
         "fenced-code.js",
-        "card-tilt.js",
+        "fluent.js",
         "reading-progress.js",
         "back-to-top.js",
         "copy-citation.js",

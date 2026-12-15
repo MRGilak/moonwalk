@@ -2,8 +2,9 @@
 layout: default
 ---
 
-<article class="note" data-aos="fade-up" data-aos-duration="1000">
-  <header style="position: relative;">
+<div class="note-layout">
+<article class="note surface" data-aos="fade-up" data-aos-duration="800">
+  <header class="note-header">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <a href="{{ "/" | relative_url }}">Home</a>
       {% assign rel = page.path | remove_first: "_notes/" | split: "/" %}
@@ -47,6 +48,11 @@ layout: default
     <div id="ai-summary-result"></div>
   </div>
 </article>
+<aside class="note-toc" aria-label="On this page" data-toc hidden>
+  <p class="note-toc__title">On this page</p>
+  <ol data-toc-list></ol>
+</aside>
+</div>
 
 <!-- AI Summary interactions (loading handled in default.html) -->
 <script src="{{ '/assets/js/ai-summary.js' | relative_url }}"></script>

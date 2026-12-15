@@ -1,10 +1,37 @@
-<nav class="minimal-navbar">
-  <ul>
-    <li><a href="{{ "/" | relative_url }}#projects">Projects</a></li>
-    <li><a href="{{ "/notes/" | relative_url }}">Notes</a></li>
-    <li><a href="{{ "/publications/" | relative_url }}">Publications</a></li>
-    <li><a href="{{ "/cv/" | relative_url }}">CV</a></li>
-    <li><a href="{{ "/now/" | relative_url }}">Now</a></li>
-    <li><a href="{{ "/about/" | relative_url }}">About</a></li>
-  </ul>
-</nav>
+{%- comment -%}
+  Fluent top app bar.
+  - Desktop: brand on the left, nav links with a sliding selection pill, theme toggle.
+  - Mobile (< 820px): brand + menu button; links open in an acrylic flyout sheet.
+  Behavior lives in assets/js/fluent.js (bundled into bundle-core.js).
+{%- endcomment -%}
+{%- assign _path = page.url | default: "/" -%}
+<header class="app-bar" data-app-bar>
+  <div class="app-bar__inner">
+    <a class="app-bar__brand" href="{{ "/" | relative_url }}" aria-label="{{ site.title }} home">
+      <img src="{{ '/assets/images/favicon/logo-64.png' | relative_url }}" alt="" width="28" height="28" />
+      <span>{{ site.title }}</span>
+    </a>
+
+    <nav class="app-bar__nav" id="site-nav" aria-label="Main">
+      <ul data-nav-list>
+        <li><a href="{{ "/" | relative_url }}#projects" data-nav="projects">Projects</a></li>
+        <li><a href="{{ "/notes/" | relative_url }}" data-nav="notes"{% if _path contains "/notes" %} aria-current="page"{% endif %}>Notes</a></li>
+        <li><a href="{{ "/publications/" | relative_url }}"{% if _path contains "/publications" %} aria-current="page"{% endif %}>Publications</a></li>
+        <li><a href="{{ "/cv/" | relative_url }}"{% if _path contains "/cv" %} aria-current="page"{% endif %}>CV</a></li>
+        <li><a href="{{ "/now/" | relative_url }}"{% if _path contains "/now" %} aria-current="page"{% endif %}>Now</a></li>
+        <li><a href="{{ "/about/" | relative_url }}"{% if _path contains "/about" %} aria-current="page"{% endif %}>About</a></li>
+      </ul>
+      <span class="app-bar__pill" aria-hidden="true"></span>
+    </nav>
+
+    <div class="app-bar__actions">
+      {% if site.theme_config.appearance_toggle %}
+        {% include toggle_theme_button.html %}
+      {% endif %}
+      <button class="app-bar__menu" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu" data-nav-toggle>
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="app-bar__scrim" data-nav-scrim hidden></div>
