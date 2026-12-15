@@ -1,187 +1,255 @@
-/* ==========================================================================
-   Live control demo: an LQR keeping a pendulum upright on a cart.
-   --------------------------------------------------------------------------
-   Plant (point-mass pole, θ measured from upright, positive = tilting right):
-     M = 1.0 kg (cart), m = 0.2 kg (pole), l = 0.5 m, g = 9.81 m/s²,
-     b = 0.1 N·s/m (cart friction), c = 0.002 N·m·s (pivot friction)
+/*
+  Live quadruped control demo (home page).
+  Markup: _includes/control_demo.html  ·  Styles: _sass/control-demo.scss
 
-     (M+m) ẍ + m l cosθ θ̈ − m l sinθ θ̇² = u + F_ext − b ẋ
-     m l cosθ ẍ + m l² θ̈ − m g l sinθ   = F_ext l cosθ − c θ̇
-   (F_ext = a visitor pushing the pole tip). Integrated with fixed-step RK4 at
-   1 kHz; the control force is held constant over each 1 ms step and
-   saturated at ±U_MAX.
+  A planar (side-view) quadruped, simulated at 500 Hz:
 
-   LQR, designed offline (scipy.linalg.solve_continuous_are) on the model
-   linearised at the upright equilibrium, state s = [x, ẋ, θ, θ̇]:
-     A = [[0, 1,     0,      0],
-          [0, -0.1,  -1.962, 0],
-          [0, 0,     0,      1],
-          [0, 0.2,   23.544, 0]]
-     B = [0, 1, 0, -2]ᵀ
-     Q = diag(10, 1, 60, 2),  R = 0.2
-     K = [-7.0711, -8.5009, -57.2531, -12.2609]      (u = −K s)
-     closed-loop poles: −7.71, −5.57, −1.42 ± 1.10j
-   (The pivot friction c is left out of the design model; it only helps.)
+  - Gait scheduler: one clock phase φ ∈ [0,1) per stride, a phase offset per
+    leg and a duty factor (fraction of the stride a foot is on the ground).
+    Walk, trot, pace, bound, transverse gallop and pronk differ only in those
+    numbers. Switching gaits blends them over ~0.5 s.
+  - Stance legs: each acts like a spring-loaded inverted pendulum around its
+    foot. Vertical force per leg F = g/(4·duty) + kz·(h0 − z_hip) − dz·ż_hip
+    (weight share plus a height PD, never pulling), and the leg pushes along
+    its axis, so the horizontal force is F·(x_hip − x_foot)/z_hip.
+  - Swing legs: Raibert foot placement. The foot lands at
+        x_hip(touchdown) + v·T_stance/2 + k_v·(v − v_target)
+    The first term is the neutral point (no net speed change over a stance);
+    the second is the feedback that brings the speed back after a push.
+    With the controller off only the neutral term is used, so a push changes
+    the speed for good.
+  - Body pitch is a damped spring driven by the front/hind force imbalance
+    (simplified; it only affects the hip heights).
 
-   Swing-up (when the pole is far from upright): energy pumping in the style
-   of Åström & Furuta. With E = ½ m l² θ̇² + m g l (cosθ − 1) (zero upright),
-   dE/dt = −m l θ̇ cosθ ẍ (ignoring friction), so commanding the cart
-   acceleration a = k_E · Ē · sign(θ̇ cosθ), Ē = E/(m g l) < 0, makes E
-   rise monotonically to 0. A PD term on the cart position plus a soft wall
-   near the ends keeps it on the track, and the desired acceleration is turned into a force with the exact
-   (feedback-linearising) cart equation. LQR takes over inside a capture
-   region; it hands back to swing-up past a wider angle (hysteresis).
-   ========================================================================== */
+  In Node, only the simulator core is exported (used for headless tests).
+*/
 (function () {
   'use strict';
 
-  /* ---------------- Model + controller (no DOM; also used by tests) ---------------- */
-  var P = { M: 1.0, m: 0.2, l: 0.5, g: 9.81, b: 0.1, c: 0.002 };
-  var K = [-7.0711, -8.5009, -57.2531, -12.2609];
-  var U_MAX = 25;          // N, actuator limit
-  var TRACK = 1.2;         // m, travel of the cart centre; stiff bumpers beyond
-  var DT = 0.001;          // s, physics + control step
-  var CAPTURE_IN = 0.4;    // rad, swing-up -> LQR
-  var CAPTURE_OUT = 0.9;   // rad, LQR -> swing-up
-  var SW = { kE: 22, aMax: 7, kx: 7, kv: 4, wall: 0.85, kWall: 30 };
+  var G = 9.81;
+  var H0 = 0.28;        // nominal hip height, m
+  var L1 = 0.2, L2 = 0.2, REACH = 0.39;
+  var HIPX = 0.19;      // hip distance from body centre, m
+  var DT = 0.002;
+  var SWING_H = 0.07;   // swing foot apex, m
+  var KV = 0.04;        // Raibert speed feedback gain, s
+  var KS = 4;           // stance speed servo gain, 1/s
+  var KI = 0.03;        // slow integral trim on the foothold, m/(m/s)/s
+  var MAX_OFF = 0.21;   // max foothold offset from the hip, m
+    var SIDE = [1, 1, -1, -1];            // LF, RF front; LH, RH hind
+  var LEGS = ['LF', 'RF', 'LH', 'RH'];
 
-  function wrap(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
+  // off = phase at which each leg's stance starts, order LF, RF, LH, RH.
+  var GAITS = {
+    walk:   { name: 'Walk',   T: 0.80, duty: 0.75, off: [0.25, 0.75, 0.00, 0.50] },
+    trot:   { name: 'Trot',   T: 0.45, duty: 0.55, off: [0.00, 0.50, 0.50, 0.00] },
+    pace:   { name: 'Pace',   T: 0.45, duty: 0.55, off: [0.00, 0.50, 0.00, 0.50] },
+    bound:  { name: 'Bound',  T: 0.38, duty: 0.40, off: [0.00, 0.00, 0.50, 0.50] },
+    gallop: { name: 'Gallop', T: 0.38, duty: 0.38, off: [0.45, 0.55, 0.00, 0.10] },
+    pronk:  { name: 'Pronk',  T: 0.42, duty: 0.35, off: [0.00, 0.00, 0.00, 0.00] }
+  };
+  // Fastest target speed per gait: the neutral foothold must stay well inside reach.
+  Object.keys(GAITS).forEach(function (k) {
+    var g = GAITS[k];
+    g.vmax = Math.min(1.6, Math.floor(2 * 0.13 / (g.duty * g.T) * 20) / 20);
+  });
+
+  function frac(a) { return a - Math.floor(a); }
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
 
-  // Bumpers at the ends of the track: stiff spring-damper (part of the plant).
-  function bumper(x, v) {
-    var over = Math.abs(x) - TRACK;
-    if (over <= 0) return 0;
-    return -Math.sign(x) * (8000 * over) - 120 * v;
+  // Body height and pitch over one stride, from the gait schedule alone.
+  // With n legs down the legs carry n/(4·duty) of the weight, so the body's
+  // vertical acceleration is g·(n/(4·duty) − 1); integrating twice gives the
+  // periodic bob (and, for pronk/bound/gallop, the flight hops). Pitch comes
+  // the same way from the front/hind imbalance. Kept periodic, so it never drifts.
+  var NP = 240;
+  function profile(c) {
+    var a = new Float64Array(NP), b = new Float64Array(NP), nSum = 0, nCnt = 0;
+    for (var k = 0; k < NP; k++) {
+      var ph = k / NP, n = 0, sd = 0;
+      for (var i = 0; i < 4; i++) if (frac(ph - c.off[i]) < c.duty) { n++; sd += SIDE[i]; }
+      a[k] = G * (n / (4 * c.duty) - 1);
+      b[k] = 0.5 * G * sd / (4 * c.duty);
+      nSum += n * n; nCnt += n;   // legs down, as seen by a leg that is down
+    }
+    function twice(acc) {
+      var dt = c.T / NP, v = new Float64Array(NP), x = new Float64Array(NP), m = 0, k;
+      for (k = 1; k < NP; k++) v[k] = v[k - 1] + acc[k - 1] * dt;
+      for (k = 0; k < NP; k++) m += v[k] / NP;
+      for (k = 0; k < NP; k++) v[k] -= m;
+      for (k = 1; k < NP; k++) x[k] = x[k - 1] + v[k - 1] * dt;
+      var drift = x[NP - 1] + v[NP - 1] * dt - x[0];
+      m = 0;
+      for (k = 0; k < NP; k++) { x[k] -= drift * k / NP; m += x[k] / NP; }
+      for (k = 0; k < NP; k++) x[k] -= m;
+      return x;
+    }
+    // Pendulum rate the body feels while a foot is planted: ω² = n·F_leg / h0.
+    var omega = Math.sqrt((nCnt ? nSum / nCnt : 1) * G / (4 * c.duty) / H0);
+    // Feet that land together act as one support; the support point jumps every
+    // tau = T_stance / (supports down at once), e.g. a quarter stride in a walk.
+    var groups = [];
+    c.off.forEach(function (o) {
+      if (!groups.some(function (q) { return Math.abs(frac(o - q + 0.5) - 0.5) < 0.03; })) groups.push(o);
+    });
+    var tau = c.duty * c.T / Math.max(1, groups.length * c.duty);
+    return { z: twice(a), th: twice(b), omega: omega, tau: tau };
   }
-
-  // State derivative. s = [x, v, th, w]; u = motor force; f = push at pole tip.
-  function deriv(s, u, f) {
-    var x = s[0], v = s[1], th = s[2], w = s[3];
-    var M = P.M, m = P.m, l = P.l, g = P.g;
-    var sn = Math.sin(th), cs = Math.cos(th);
-    var Qx = u + f - P.b * v + bumper(x, v) + m * l * sn * w * w;
-    var Qt = f * l * cs - P.c * w + m * g * l * sn;
-    // [[M+m, m l cs], [m l cs, m l²]] [ẍ, θ̈]ᵀ = [Qx, Qt]ᵀ
-    var a11 = M + m, a12 = m * l * cs, a22 = m * l * l;
-    var det = a11 * a22 - a12 * a12;
-    return [v, (Qx * a22 - a12 * Qt) / det, w, (a11 * Qt - a12 * Qx) / det];
-  }
-
-  function rk4(s, u, f, h) {
-    var k1 = deriv(s, u, f);
-    var s2 = [s[0] + h / 2 * k1[0], s[1] + h / 2 * k1[1], s[2] + h / 2 * k1[2], s[3] + h / 2 * k1[3]];
-    var k2 = deriv(s2, u, f);
-    var s3 = [s[0] + h / 2 * k2[0], s[1] + h / 2 * k2[1], s[2] + h / 2 * k2[2], s[3] + h / 2 * k2[3]];
-    var k3 = deriv(s3, u, f);
-    var s4 = [s[0] + h * k3[0], s[1] + h * k3[1], s[2] + h * k3[2], s[3] + h * k3[3]];
-    var k4 = deriv(s4, u, f);
-    return [
-      s[0] + h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]),
-      s[1] + h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]),
-      s[2] + h / 6 * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]),
-      s[3] + h / 6 * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3])
-    ];
-  }
-
-  function energy(th, w) { // normalised: 0 upright, -2 hanging still
-    return 0.5 * P.l * w * w / P.g + Math.cos(th) - 1;
-  }
-
-  function lqr(s) {
-    var th = wrap(s[2]);
-    return -(K[0] * s[0] + K[1] * s[1] + K[2] * th + K[3] * s[3]);
-  }
-
-  function swingUp(s) {
-    var x = s[0], v = s[1], th = s[2], w = s[3];
-    var sn = Math.sin(th), cs = Math.cos(th);
-    var dir = w * cs;
-    var sgn = Math.abs(dir) < 1e-3 ? 1 : Math.sign(dir);   // kick it if resting at the bottom
-    var a = clamp(SW.kE * energy(th, w), -SW.aMax, SW.aMax) * sgn;
-    a = a - SW.kx * x - SW.kv * v;
-    // Soft wall: brake hard as the cart nears the ends of the track.
-    var over = Math.abs(x) - SW.wall;
-    if (over > 0) a -= Math.sign(x) * SW.kWall * over + (x * v > 0 ? 2 * v : 0);
-    a = clamp(a, -SW.aMax, SW.aMax);
-    // Force that produces cart acceleration a (from the exact equations, f = 0).
-    var M = P.M, m = P.m, l = P.l, g = P.g;
-    return (M + m * sn * sn) * a + P.b * v - m * l * w * w * sn + m * g * sn * cs - P.c * w * cs / l;
+  function sample(arr, ph) {
+    var f = frac(ph) * NP, k = Math.floor(f), t = f - k;
+    return arr[k % NP] * (1 - t) + arr[(k + 1) % NP] * t;
   }
 
   function Sim() { this.reset(); }
-  Sim.prototype.reset = function () {
-    this.s = [0, 0, 0.12, 0];
-    this.mode = 'lqr';     // 'lqr' | 'swing' | 'off'
-    this.enabled = true;
-    this.u = 0;
-    this.push = 0;         // N, visitor force at the tip
-    this.t = 0;
+  Sim.prototype.reset = function (gait, vd) {
+    this.gait = gait || this.gait || 'trot';
+    var g = GAITS[this.gait];
+    this.vd = vd != null ? vd : (this.vd != null ? Math.min(this.vd, g.vmax) : 0.5);
+    this.ctrl = this.ctrl !== false;
+    this.cur = { T: g.T, duty: g.duty, off: g.off.slice() };
+    this.prof = profile(this.cur);
+    this.blendSteps = 0;
+    this.x = 0; this.v = this.vd; this.phi = 0; this.t = 0;
+    this.pth = 0; this.pw = 0;              // pitch disturbance from pushes
+    this.integ = 0;                         // integral of the speed error (foothold trim)
+    this.z = H0 + sample(this.prof.z, 0);
+    this.th = sample(this.prof.th, 0);
+    this.feet = [];
+    for (var i = 0; i < 4; i++) {
+      var hx = this.hipX(i);
+      this.feet.push({ x: hx, z: 0, x0: hx, tx: hx, stance: true, contact: true });
+    }
   };
-  Sim.prototype.step = function () {
-    var s = this.s;
-    var th = Math.abs(wrap(s[2]));
-    if (!this.enabled) this.mode = 'off';
-    else if (this.mode === 'off') this.mode = th < CAPTURE_IN ? 'lqr' : 'swing';
-    else if (this.mode === 'lqr' && th > CAPTURE_OUT) this.mode = 'swing';
-    else if (this.mode === 'swing' && th < CAPTURE_IN && Math.abs(s[3]) < 4) this.mode = 'lqr';
+  Sim.prototype.hipX = function (i) { return this.x + SIDE[i] * HIPX * Math.cos(this.th); };
+  Sim.prototype.hipZ = function (i) { return this.z + SIDE[i] * HIPX * Math.sin(this.th); };
+  Sim.prototype.setGait = function (name) {
+    if (!GAITS[name]) return;
+    this.gait = name;
+    this.vd = Math.min(this.vd, GAITS[name].vmax);
+  };
+  Sim.prototype.push = function (dir) {
+    var dv = dir * this.pushSize();
+    this.v += dv; this.pw -= dv * 0.8;
+  };
+  // A slow walk takes short steps, so it gets a gentler shove.
+  Sim.prototype.pushSize = function () { return Math.min(0.5, 0.12 + 0.4 * GAITS[this.gait].vmax); };
 
-    var u = this.mode === 'lqr' ? lqr(s) : this.mode === 'swing' ? swingUp(s) : 0;
-    this.u = clamp(u, -U_MAX, U_MAX);
-    this.s = rk4(s, this.u, this.push, DT);
+  Sim.prototype.step = function () {
+    var tg = GAITS[this.gait], c = this.cur, k = Math.min(1, DT * 4), moving = false;
+    if (Math.abs(tg.T - c.T) > 1e-4 || Math.abs(tg.duty - c.duty) > 1e-4) moving = true;
+    c.T += (tg.T - c.T) * k;
+    c.duty += (tg.duty - c.duty) * k;
+    for (var j = 0; j < 4; j++) {
+      var dOff = frac(tg.off[j] - c.off[j] + 0.5) - 0.5;
+      if (Math.abs(dOff) > 1e-4) moving = true;
+      c.off[j] = frac(c.off[j] + dOff * k);
+    }
+    if (moving && ++this.blendSteps % 15 === 0) this.prof = profile(c);
+    else if (!moving && this.blendSteps) { this.blendSteps = 0; this.prof = profile(c); }
+    this.phi = frac(this.phi + DT / c.T);
+    if (this.ctrl) this.integ = clamp(this.integ + KI * (this.v - this.vd) * DT, -0.04, 0.04);
+
+    this.pw += (-80 * this.pth - 10 * this.pw) * DT;
+    this.pth += this.pw * DT;
+    this.z = H0 + sample(this.prof.z, this.phi);
+    this.th = sample(this.prof.th, this.phi) + this.pth;
+
+    var d = c.duty, Tst = d * c.T, Fx = 0, Fleg = G / (4 * d), nDown = 0, lo = Infinity, hi = -Infinity;
+    for (var i = 0; i < 4; i++) {
+      var f = this.feet[i];
+      var p = frac(this.phi - c.off[i]);
+      var stance = p < d;
+      var hx = this.hipX(i), hz = this.hipZ(i);
+      if (stance && !f.stance) { f.stance = true; f.z = 0; }          // touchdown where the foot is
+      else if (!stance && f.stance) { f.stance = false; f.x0 = f.x; } // liftoff
+
+      if (!stance) {
+        var s = (p - d) / (1 - d);
+        var trem = (1 - p) * c.T;
+        // neutral point of an inverted pendulum (symmetric stance) + Raibert feedback
+        var w = this.prof.omega, tau = this.prof.tau;
+        var off = this.v * (Tst - tau) / 2 + this.v / w * Math.tanh(w * tau / 2)
+          + (this.ctrl ? KV * (this.v - this.vd) + this.integ : 0);
+        f.tx = hx + this.v * trem + clamp(off, -MAX_OFF, MAX_OFF);
+        var e = s * s * (3 - 2 * s);
+        f.x = f.x0 + (f.tx - f.x0) * e;
+        f.z = SWING_H * Math.sin(Math.PI * s);
+        f.contact = false;
+      } else {
+        var dx = hx - f.x;
+        nDown++;
+        f.contact = dx * dx + hz * hz < REACH * REACH;
+        // leg pushes along its axis: horizontal = vertical · (x_hip − x_foot) / z_hip
+        var ratio = clamp(dx, -0.3, 0.3) / hz;
+        Fx += Fleg * ratio;
+        if (ratio < lo) lo = ratio;
+        if (ratio > hi) hi = ratio;
+      }
+    }
+    // Stance-leg speed servo: the controller shifts weight between the planted
+    // legs (as force-based quadruped controllers do). It can only reach what
+    // putting all the load on the most forward- or backward-leaning leg gives.
+    if (this.ctrl && nDown) {
+      var load = Fleg * nDown;
+      Fx = clamp(Fx + KS * (this.vd - this.v), load * lo, load * hi);
+    }
+    this.v = clamp(this.v + Fx * DT, -0.8, tg.vmax + 0.4);
+    this.x += this.v * DT;
     this.t += DT;
   };
-  // Instant push on the pole: change of angular velocity (rad/s).
-  Sim.prototype.kick = function (dw) { this.s[3] += dw; };
 
-  var core = { P: P, K: K, SW: SW, U_MAX: U_MAX, TRACK: TRACK, DT: DT, Sim: Sim, wrap: wrap, energy: energy };
+  var core = { Sim: Sim, GAITS: GAITS, LEGS: LEGS, DT: DT, H0: H0, REACH: REACH, MAX_OFF: MAX_OFF };
   if (typeof module !== 'undefined' && module.exports) { module.exports = core; return; }
-  if (typeof document === 'undefined') return;
 
   /* ---------------- Browser UI ---------------- */
   var root = document.querySelector('[data-control-demo]');
   if (!root) return;
 
   var canvas = root.querySelector('[data-cd-canvas]');
-  var plot = root.querySelector('[data-cd-plot]');
+  var feetCv = root.querySelector('[data-cd-feet]');
+  var speedCv = root.querySelector('[data-cd-speed]');
   var ctx = canvas.getContext('2d');
-  var pctx = plot.getContext('2d');
+  var fctx = feetCv.getContext('2d');
+  var sctx = speedCv.getContext('2d');
   var out = {
-    th: root.querySelector('[data-cd-theta]'),
-    x: root.querySelector('[data-cd-x]'),
-    u: root.querySelector('[data-cd-u]'),
-    mode: root.querySelector('[data-cd-mode]'),
-    live: root.querySelector('[data-cd-live]')
+    v: root.querySelector('[data-cd-v]'),
+    vd: root.querySelector('[data-cd-vd-read]'),
+    freq: root.querySelector('[data-cd-freq]'),
+    duty: root.querySelector('[data-cd-duty]'),
+    live: root.querySelector('[data-cd-live]'),
+    slider: root.querySelector('[data-cd-vd]'),
+    sliderOut: root.querySelector('[data-cd-vd-out]')
   };
   var btnPower = root.querySelector('[data-cd-power]');
   var btnStart = root.querySelector('[data-cd-start]');
+  var gaitBtns = root.querySelectorAll('[data-cd-gait]');
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var CART_HALF = 0.16;         // m, half the drawn cart width
-  var drag = { active: false, px: 0, sx: 0, t0: 0 };
+  var LEG_COLORS = ['#7c9bff', '#34c3b0', '#f5a05a', '#cf86e0'];  // LF, RF, LH, RH
   var sim = new Sim();
-  var HIST = 6;                 // seconds of history in the plot
-  var hist = [];                // {t, th, u}
+  var FEET_HIST = 3, SPEED_HIST = 6;
+  var hist = [];          // {t, v, vd, c: [bool x4]}
   var colors = {};
+  var camX = 0;
   var running = false, visible = false, started = !reduceMotion;
-  var last = 0, raf = 0, lastHist = 0, lastReadout = 0, lastLive = 0, lastMode = '';
+  var last = 0, raf = 0, lastHist = 0, lastReadout = 0;
 
   function readColors() {
     var cs = getComputedStyle(root);
-    var get = function (n, d) { return (cs.getPropertyValue(n) || '').trim() || d; };
+    var get = function (n, dflt) { return (cs.getPropertyValue(n) || '').trim() || dflt; };
     colors = {
       accent: get('--accent', '#6f86ff'),
       text: get('--text-strong', '#e8ecf3'),
       muted: get('--text-secondary', '#9ca3af'),
       stroke: get('--stroke-strong', 'rgba(255,255,255,0.14)'),
       surface: get('--surface-solid', '#20242c'),
-      warn: '#f5a05a'
+      light: document.documentElement.getAttribute('data-theme') === 'light'
     };
   }
   readColors();
-  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(function () { readColors(); drawAll(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-  // HiDPI canvas sizing
   function fit(c, g) {
     var r = c.getBoundingClientRect();
     var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -190,23 +258,19 @@
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { w: r.width, h: r.height };
   }
-  var view = { w: 0, h: 0, scale: 100, cx: 0, ground: 0 };
+  var view = { w: 0, h: 0, scale: 300, ground: 0 }, fv = { w: 0, h: 0 }, sv = { w: 0, h: 0 };
   function layout() {
     var d = fit(canvas, ctx);
-    fit(plot, pctx);
+    fv = fit(feetCv, fctx);
+    sv = fit(speedCv, sctx);
     view.w = d.w; view.h = d.h;
-    view.scale = Math.min(d.w / (2 * (TRACK + CART_HALF) + 0.25), d.h / 1.35);
-    view.cx = d.w / 2;
-    view.ground = d.h * 0.55;
-    draw(); drawPlot();
+    view.scale = Math.min(d.w / 1.3, d.h / 0.55);
+    view.ground = Math.min(d.h - 30, d.h / 2 + 0.24 * view.scale);  // robot roughly centred
+    drawAll();
   }
   new ResizeObserver(layout).observe(canvas);
 
-  function toScreen(x, y) { return [view.cx + x * view.scale, view.ground - y * view.scale]; }
-  function tip() {
-    var s = sim.s;
-    return toScreen(s[0] + P.l * Math.sin(s[2]), 0.12 + P.l * Math.cos(s[2]));
-  }
+  function S(x, z) { return [view.w / 2 + (x - camX) * view.scale, view.ground - z * view.scale]; }
 
   function roundRect(g, x, y, w, h, r) {
     g.beginPath();
@@ -214,118 +278,182 @@
     g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
   }
 
+  // Two-link leg, knee pointing backwards.
+  function legPoints(i) {
+    var hx = sim.hipX(i), hz = sim.hipZ(i), f = sim.feet[i];
+    var dx = f.x - hx, dz = f.z - hz, dist = Math.sqrt(dx * dx + dz * dz);
+    var a = Math.atan2(dz, dx);
+    var dd = clamp(dist, 0.08, REACH);
+    var alpha = Math.acos(clamp((L1 * L1 + dd * dd - L2 * L2) / (2 * L1 * dd), -1, 1));
+    var kx = hx + L1 * Math.cos(a - alpha), kz = hz + L1 * Math.sin(a - alpha);
+    var fx = hx + dd * Math.cos(a), fz = hz + dd * Math.sin(a);
+    return { hip: S(hx, hz), knee: S(kx, kz), foot: S(fx, fz), grounded: f.contact };
+  }
+
+  function drawLeg(g, i, alpha) {
+    var p = legPoints(i), sc = view.scale;
+    g.globalAlpha = alpha;
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.strokeStyle = LEG_COLORS[i];
+    g.lineWidth = Math.max(4, 0.034 * sc);
+    g.beginPath(); g.moveTo(p.hip[0], p.hip[1]); g.lineTo(p.knee[0], p.knee[1]); g.stroke();
+    g.lineWidth = Math.max(3, 0.024 * sc);
+    g.beginPath(); g.moveTo(p.knee[0], p.knee[1]); g.lineTo(p.foot[0], p.foot[1]); g.stroke();
+    g.fillStyle = colors.surface;
+    g.beginPath(); g.arc(p.knee[0], p.knee[1], Math.max(3, 0.02 * sc), 0, 7); g.fill();
+    g.strokeStyle = LEG_COLORS[i]; g.lineWidth = 2; g.stroke();
+    g.fillStyle = p.grounded ? LEG_COLORS[i] : colors.surface;
+    g.beginPath(); g.arc(p.foot[0], p.foot[1], Math.max(3.5, 0.018 * sc), 0, 7); g.fill();
+    g.strokeStyle = LEG_COLORS[i]; g.stroke();
+    g.globalAlpha = 1;
+  }
+
+  function arrow(g, x0, y, len, color, dashed) {
+    if (Math.abs(len) < 2) return;
+    var dir = len > 0 ? 1 : -1;
+    g.strokeStyle = color; g.fillStyle = color; g.lineWidth = 2.5;
+    g.setLineDash(dashed ? [5, 4] : []);
+    g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + len - dir * 7, y); g.stroke();
+    g.setLineDash([]);
+    g.beginPath(); g.moveTo(x0 + len, y); g.lineTo(x0 + len - dir * 9, y - 5); g.lineTo(x0 + len - dir * 9, y + 5); g.closePath(); g.fill();
+  }
+
   function draw() {
-    var g = ctx, s = sim.s, sc = view.scale;
-    g.clearRect(0, 0, view.w, view.h);
+    var g = ctx, sc = view.scale, w = view.w;
+    g.clearRect(0, 0, w, view.h);
 
-    // track + bumpers
-    var edge = TRACK + CART_HALF + 0.01;   // where the cart body meets the bumper
-    var a = toScreen(-edge, 0), b = toScreen(edge, 0);
-    g.strokeStyle = colors.stroke; g.lineWidth = 2; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(a[0], a[1] + 0.06 * sc); g.lineTo(b[0], b[1] + 0.06 * sc); g.stroke();
-    g.fillStyle = colors.muted;
-    [a, b].forEach(function (p) { roundRect(g, p[0] - 3, p[1] - 0.06 * sc, 6, 0.14 * sc, 3); g.fill(); });
-    // centre tick
-    var c0 = toScreen(0, 0);
-    g.strokeStyle = colors.stroke; g.beginPath(); g.moveTo(c0[0], c0[1] + 0.1 * sc); g.lineTo(c0[0], c0[1] + 0.16 * sc); g.stroke();
-
-    // cart
-    var cart = toScreen(s[0], 0);
-    var cw = 2 * CART_HALF * sc, ch = 0.12 * sc;
-    g.fillStyle = colors.surface; g.strokeStyle = colors.text; g.lineWidth = 1.5;
-    roundRect(g, cart[0] - cw / 2, cart[1] - ch + 0.02 * sc, cw, ch, Math.min(8, ch / 3));
-    g.fill(); g.stroke();
-    g.fillStyle = colors.text;
-    [-1, 1].forEach(function (k) {
-      g.beginPath(); g.arc(cart[0] + k * cw * 0.3, cart[1] + 0.035 * sc, 0.03 * sc, 0, Math.PI * 2); g.fill();
-    });
-
-    // control force arrow
-    if (Math.abs(sim.u) > 0.2) {
-      var len = sim.u / U_MAX * 0.45 * sc;
-      var y = cart[1] - ch * 0.45;
-      var x0 = cart[0] + Math.sign(sim.u) * cw / 2;
-      g.strokeStyle = colors.accent; g.fillStyle = colors.accent; g.lineWidth = 3;
-      g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + len, y); g.stroke();
-      g.beginPath(); g.moveTo(x0 + len + Math.sign(len) * 7, y); g.lineTo(x0 + len, y - 5); g.lineTo(x0 + len, y + 5); g.closePath(); g.fill();
+    // ground with ticks that scroll as the robot moves
+    g.strokeStyle = colors.stroke; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(0, view.ground); g.lineTo(w, view.ground); g.stroke();
+    var left = camX - w / 2 / sc, right = camX + w / 2 / sc;
+    g.lineWidth = 1.5;
+    for (var k = Math.floor(left / 0.1); k <= Math.ceil(right / 0.1); k++) {
+      var gx = S(k * 0.1, 0)[0], big = k % 5 === 0;
+      g.beginPath(); g.moveTo(gx, view.ground); g.lineTo(gx - (big ? 9 : 5), view.ground + (big ? 12 : 7)); g.stroke();
     }
 
-    // pole
-    var pivot = toScreen(s[0], 0.12), t = tip();
-    g.strokeStyle = sim.mode === 'off' ? colors.muted : colors.text;
-    g.lineWidth = Math.max(4, 0.03 * sc);
-    g.beginPath(); g.moveTo(pivot[0], pivot[1]); g.lineTo(t[0], t[1]); g.stroke();
-    g.fillStyle = sim.mode === 'swing' ? colors.warn : colors.accent;
-    g.beginPath(); g.arc(t[0], t[1], Math.max(9, 0.055 * sc), 0, Math.PI * 2); g.fill();
-    g.fillStyle = colors.text;
-    g.beginPath(); g.arc(pivot[0], pivot[1], 4, 0, Math.PI * 2); g.fill();
+    // shadow
+    var sh = S(sim.x, 0);
+    g.fillStyle = colors.light ? 'rgba(0,0,0,0.10)' : 'rgba(0,0,0,0.35)';
+    g.beginPath(); g.ellipse(sh[0], sh[1] + 2, 0.3 * sc, 0.022 * sc, 0, 0, 7); g.fill();
 
-    // visitor push
-    if (drag.active) {
-      g.strokeStyle = colors.warn; g.lineWidth = 2; g.setLineDash([5, 4]);
-      g.beginPath(); g.moveTo(t[0], t[1]); g.lineTo(drag.px, t[1]); g.stroke();
-      g.setLineDash([]);
+    // where the controller will put each swinging foot
+    for (var i = 0; i < 4; i++) {
+      var f = sim.feet[i];
+      if (f.stance) continue;
+      var t = S(f.tx, 0);
+      g.fillStyle = LEG_COLORS[i]; g.globalAlpha = 0.85;
+      g.beginPath(); g.moveTo(t[0], t[1] - 1); g.lineTo(t[0] - 5, t[1] - 9); g.lineTo(t[0] + 5, t[1] - 9); g.closePath(); g.fill();
+      g.globalAlpha = 1;
     }
+
+    // far-side legs (left), body, near-side legs (right)
+    drawLeg(g, 0, 0.5); drawLeg(g, 2, 0.5);
+
+    var c = S(sim.x, sim.z);
+    g.save();
+    g.translate(c[0], c[1]);
+    g.rotate(-sim.th);
+    var bl = (HIPX + 0.06) * sc, bh = 0.05 * sc;
+    var grad = g.createLinearGradient(0, -bh, 0, bh);
+    grad.addColorStop(0, colors.light ? '#f4f6fb' : '#3a4150');
+    grad.addColorStop(1, colors.light ? '#cfd6e4' : '#242a35');
+    g.fillStyle = grad;
+    g.strokeStyle = colors.light ? 'rgba(0,0,0,0.25)' : 'rgba(255,255,255,0.18)';
+    g.lineWidth = 1.5;
+    roundRect(g, -bl, -bh, 2 * bl, 2 * bh, 0.03 * sc); g.fill(); g.stroke();
+    // head with a sensor window
+    g.fillStyle = colors.light ? '#2b3140' : '#151920';
+    roundRect(g, bl - 0.02 * sc, -0.035 * sc, 0.07 * sc, 0.06 * sc, 0.018 * sc); g.fill();
+    g.fillStyle = colors.accent;
+    roundRect(g, bl + 0.022 * sc, -0.018 * sc, 0.02 * sc, 0.024 * sc, 0.006 * sc); g.fill();
+    // stripe
+    g.fillStyle = colors.accent; g.globalAlpha = 0.75;
+    g.fillRect(-bl * 0.7, -bh * 0.15, bl * 1.4, Math.max(2, bh * 0.22));
+    g.globalAlpha = 1;
+    g.restore();
+
+    drawLeg(g, 1, 1); drawLeg(g, 3, 1);
+
+    // velocity (solid) and target velocity (dashed)
+    var top = S(sim.x, sim.z + 0.16);
+    arrow(g, top[0], top[1] - 10, sim.vd * 0.3 * sc, colors.muted, true);
+    arrow(g, top[0], top[1], sim.v * 0.3 * sc, colors.accent, false);
   }
 
-  function drawPlot() {
-    var g = pctx, r = plot.getBoundingClientRect(), w = r.width, h = r.height;
+  function drawFeet() {
+    var g = fctx, w = fv.w, h = fv.h;
     g.clearRect(0, 0, w, h);
-    var mid = h / 2;
-    g.strokeStyle = colors.stroke; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(0, mid); g.lineTo(w, mid); g.stroke();
-    if (hist.length < 2) return;
-    var t1 = hist[hist.length - 1].t, t0 = t1 - HIST;
-    function line(key, scale, color) {
-      g.strokeStyle = color; g.lineWidth = 1.75; g.beginPath();
-      for (var i = 0; i < hist.length; i++) {
-        var p = hist[i];
-        var px = (p.t - t0) / HIST * w;
-        var py = mid - clamp(p[key] / scale, -1, 1) * (h / 2 - 4);
-        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+    var padL = 28, rowH = (h - 8) / 4;
+    g.font = '11px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
+    g.textBaseline = 'middle';
+    var t1 = sim.t, t0 = t1 - FEET_HIST, px = (w - padL - 6) / FEET_HIST;
+    for (var i = 0; i < 4; i++) {
+      var y = 4 + i * rowH;
+      g.fillStyle = colors.muted;
+      g.fillText(LEGS[i], 6, y + rowH / 2);
+      g.fillStyle = LEG_COLORS[i];
+      var start = null;
+      for (var j = 0; j <= hist.length; j++) {
+        var e = hist[j], on = e && e.t >= t0 && e.c[i];
+        if (on && start === null) start = e.t;
+        if (!on && start !== null) {
+          var end = e ? e.t : t1;
+          g.fillRect(padL + (start - t0) * px, y + 3, Math.max(1, (end - start) * px), rowH - 6);
+          start = null;
+        }
       }
-      g.stroke();
     }
-    line('u', U_MAX, colors.muted);
-    line('th', Math.PI, colors.accent);
   }
 
-  var MODE_LABEL = { lqr: 'LQR', swing: 'Swing-up', off: 'Off' };
-  function readouts(now) {
-    if (now - lastReadout < 100) return;
-    lastReadout = now;
-    var s = sim.s;
-    out.th.textContent = (wrap(s[2]) * 180 / Math.PI).toFixed(1) + '°';
-    out.x.textContent = s[0].toFixed(2) + ' m';
-    out.u.textContent = sim.u.toFixed(1) + ' N';
-    out.mode.textContent = MODE_LABEL[sim.mode];
-    out.mode.setAttribute('data-mode', sim.mode);
-    // Screen-reader summary: only when the mode changes, at most every 3 s.
-    if (sim.mode !== lastMode && now - lastLive > 3000) {
-      lastMode = sim.mode; lastLive = now;
-      out.live.textContent = sim.mode === 'lqr' ? 'Pendulum balanced by the LQR controller.'
-        : sim.mode === 'swing' ? 'Pendulum fell; swinging it back up.'
-        : 'Controller off; the pendulum falls.';
+  function drawSpeed() {
+    var g = sctx, w = sv.w, h = sv.h;
+    g.clearRect(0, 0, w, h);
+    var lo = -0.6, hi = 2.2;
+    var Y = function (v) { return h - 4 - (clamp(v, lo, hi) - lo) / (hi - lo) * (h - 8); };
+    var t1 = sim.t, X = function (t) { return w - (t1 - t) / SPEED_HIST * w; };
+    g.strokeStyle = colors.stroke; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(w, Y(0)); g.stroke();
+    function line(key, color, dashed) {
+      g.strokeStyle = color; g.lineWidth = 2; g.setLineDash(dashed ? [5, 4] : []);
+      g.beginPath();
+      var startedLine = false;
+      for (var j = 0; j < hist.length; j++) {
+        var e = hist[j];
+        if (e.t < t1 - SPEED_HIST) continue;
+        if (!startedLine) { g.moveTo(X(e.t), Y(e[key])); startedLine = true; } else g.lineTo(X(e.t), Y(e[key]));
+      }
+      g.stroke(); g.setLineDash([]);
     }
+    line('vd', colors.muted, true);
+    line('v', colors.accent, false);
+  }
+
+  function drawAll() { if (view.w) { draw(); drawFeet(); drawSpeed(); } }
+
+  function readouts(now) {
+    if (now - lastReadout < 120) return;
+    lastReadout = now;
+    out.v.textContent = sim.v.toFixed(2) + ' m/s';
+    out.vd.textContent = sim.vd.toFixed(2) + ' m/s';
+    out.freq.textContent = (1 / sim.cur.T).toFixed(1) + ' Hz';
+    out.duty.textContent = Math.round(sim.cur.duty * 100) + '%';
   }
 
   function frame(now) {
     raf = 0;
     if (!running) return;
-    var elapsed = Math.min((now - last) / 1000, 0.05);   // cap catch-up after stalls
+    var elapsed = Math.min((now - last) / 1000, 0.05);
     last = now;
     var n = Math.round(elapsed / DT);
-    for (var i = 0; i < n; i++) {
-      // spring from the pole tip to the finger: 20 N/m, at most ±8 N
-      if (drag.active) sim.push = clamp((drag.px - tip()[0]) / view.scale * 20, -8, 8);
-      sim.step();
-    }
+    for (var i = 0; i < n; i++) sim.step();
+    camX += (sim.x - camX) * Math.min(1, elapsed * 5);
     if (sim.t - lastHist > 0.02) {
       lastHist = sim.t;
-      hist.push({ t: sim.t, th: wrap(sim.s[2]), u: sim.u });
-      while (hist.length && hist[0].t < sim.t - HIST) hist.shift();
+      hist.push({ t: sim.t, v: sim.v, vd: sim.vd, c: sim.feet.map(function (f) { return f.contact; }) });
+      while (hist.length && hist[0].t < sim.t - SPEED_HIST) hist.shift();
     }
-    draw(); drawPlot(); readouts(now);
+    drawAll(); readouts(now);
     raf = requestAnimationFrame(frame);
   }
 
@@ -348,49 +476,59 @@
     btnStart.addEventListener('click', begin);
   }
 
-  // Buttons
+  function announce(msg) { out.live.textContent = msg; }
+
+  function syncSlider() {
+    var g = GAITS[sim.gait];
+    out.slider.max = g.vmax;
+    out.slider.value = sim.vd;
+    out.sliderOut.textContent = sim.vd.toFixed(2) + ' m/s (max ' + g.vmax.toFixed(2) + ')';
+  }
+  function selectGait(name) {
+    sim.setGait(name);
+    gaitBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cd-gait') === name)); });
+    syncSlider();
+    announce(GAITS[name].name + ' selected.');
+    begin();
+  }
+  gaitBtns.forEach(function (b) {
+    b.addEventListener('click', function () { selectGait(b.getAttribute('data-cd-gait')); });
+  });
+  out.slider.addEventListener('input', function () {
+    sim.vd = parseFloat(out.slider.value) || 0;
+    syncSlider();
+    begin();
+  });
+
+  function push(dir) {
+    sim.push(dir);
+    announce('Pushed ' + (dir > 0 ? 'forward' : 'backward') + '.');
+    begin();
+  }
   root.querySelectorAll('[data-cd-action]').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      begin();
       var a = btn.getAttribute('data-cd-action');
-      if (a === 'left') sim.kick(-2.2);
-      else if (a === 'right') sim.kick(2.2);
-      else if (a === 'knock') sim.kick(sim.s[3] >= 0 ? 9 : -9);
-      else if (a === 'reset') { var en = sim.enabled; sim.reset(); sim.enabled = en; hist.length = 0; }
+      if (a === 'back') push(-1);
+      else if (a === 'fwd') push(1);
+      else if (a === 'reset') { sim.reset(sim.gait, sim.vd); hist = []; camX = 0; drawAll(); begin(); }
     });
   });
   btnPower.addEventListener('click', function () {
+    sim.ctrl = !sim.ctrl;
+    btnPower.setAttribute('aria-pressed', String(sim.ctrl));
+    btnPower.querySelector('[data-cd-power-label]').textContent = sim.ctrl ? 'on' : 'off';
+    announce(sim.ctrl ? 'Foot-placement feedback on.' : 'Foot-placement feedback off: pushes now change the speed for good.');
     begin();
-    sim.enabled = !sim.enabled;
-    btnPower.setAttribute('aria-pressed', sim.enabled ? 'true' : 'false');
-    btnPower.querySelector('[data-cd-power-label]').textContent = sim.enabled ? 'on' : 'off';
   });
-
-  // Keyboard on the canvas
   canvas.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowLeft') { begin(); sim.kick(-2.2); e.preventDefault(); }
-    else if (e.key === 'ArrowRight') { begin(); sim.kick(2.2); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { push(-1); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { push(1); e.preventDefault(); }
+  });
+  canvas.addEventListener('click', function (e) {
+    var r = canvas.getBoundingClientRect();
+    push(e.clientX - r.left < S(sim.x, 0)[0] ? 1 : -1);  // push away from where you tap
   });
 
-  // Pointer: drag to push the tip; a quick tap pushes it away from the finger.
-  function localX(e) { return e.clientX - canvas.getBoundingClientRect().left; }
-  canvas.addEventListener('pointerdown', function (e) {
-    begin();
-    drag.active = true; drag.px = drag.sx = localX(e); drag.t0 = performance.now();
-    canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener('pointermove', function (e) { if (drag.active) drag.px = localX(e); });
-  function endDrag(e) {
-    if (!drag.active) return;
-    drag.active = false; sim.push = 0;
-    var moved = Math.abs(localX(e) - drag.sx);
-    if (moved < 6 && performance.now() - drag.t0 < 350) {
-      sim.kick(localX(e) < tip()[0] ? 2.2 : -2.2);   // tap: push away from the finger
-    }
-  }
-  canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', endDrag);
-
+  syncSlider();
   layout();
-  readouts(performance.now() + 1000);
 })();

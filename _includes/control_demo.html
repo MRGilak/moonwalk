@@ -1,44 +1,63 @@
 {%- comment -%}
-  Live control demo (home page). Behavior: assets/js/control-demo.js
+  Live quadruped control demo (home page). Behavior: assets/js/control-demo.js
   (load it with defer, on the home page only). Styles: _sass/control-demo.scss.
 {%- endcomment -%}
 <section class="home-section control-demo" id="demo" data-control-demo aria-labelledby="control-demo-title">
   <div class="section-head">
-    <h2 id="control-demo-title" data-aos="fade-up">Try it: an LQR keeping a pendulum upright</h2>
+    <h2 id="control-demo-title" data-aos="fade-up">Try it: a quadruped you can push around</h2>
   </div>
   <p class="control-demo__lead">
-    A simulated cart and pendulum running in your browser. Drag or tap the pendulum to push it,
-    knock it over, or switch the controller off and watch it fall. When it falls, an energy-based
-    swing-up brings it back and the LQR takes over again.
+    A simulated quadruped running in your browser. Pick a gait and a speed, then shove it.
+    A foot-placement controller decides where each swinging foot lands (the small markers on
+    the ground), so the robot settles back to the speed you asked for. Switch the controller
+    off and a push changes its speed for good.
   </p>
 
   <div class="control-demo__body surface">
     <div class="control-demo__stage">
       <canvas class="control-demo__canvas" data-cd-canvas tabindex="0" role="img"
-        aria-label="Cart and pendulum simulation. Use the left and right arrow keys to push the pendulum."></canvas>
+        aria-label="Side view of a simulated quadruped. Click beside it, or use the left and right arrow keys, to push it."></canvas>
       <button class="btn btn--accent control-demo__start" type="button" data-cd-start hidden>Start simulation</button>
+      <p class="control-demo__hint" aria-hidden="true">Click beside the robot to push it</p>
     </div>
 
     <div class="control-demo__side">
+      <div class="control-demo__gaits" role="group" aria-label="Gait">
+        <button type="button" class="chip" data-cd-gait="walk" aria-pressed="false">Walk</button>
+        <button type="button" class="chip" data-cd-gait="trot" aria-pressed="true">Trot</button>
+        <button type="button" class="chip" data-cd-gait="pace" aria-pressed="false">Pace</button>
+        <button type="button" class="chip" data-cd-gait="bound" aria-pressed="false">Bound</button>
+        <button type="button" class="chip" data-cd-gait="gallop" aria-pressed="false">Gallop</button>
+        <button type="button" class="chip" data-cd-gait="pronk" aria-pressed="false">Pronk</button>
+      </div>
+
+      <label class="control-demo__speed">
+        <span>Target speed <output data-cd-vd-out>0.50 m/s</output></span>
+        <input type="range" min="0" max="1" step="0.05" value="0.5" data-cd-vd>
+      </label>
+
       <dl class="control-demo__readouts">
-        <div><dt>Angle θ</dt><dd data-cd-theta>0.0°</dd></div>
-        <div><dt>Cart x</dt><dd data-cd-x>0.00 m</dd></div>
-        <div><dt>Force u</dt><dd data-cd-u>0.0 N</dd></div>
-        <div><dt>Mode</dt><dd><span class="control-demo__mode" data-cd-mode data-mode="lqr">LQR</span></dd></div>
+        <div><dt>Speed</dt><dd data-cd-v>0.00 m/s</dd></div>
+        <div><dt>Target</dt><dd data-cd-vd-read>0.50 m/s</dd></div>
+        <div><dt>Stride rate</dt><dd data-cd-freq>2.2 Hz</dd></div>
+        <div><dt>Duty factor</dt><dd data-cd-duty>55%</dd></div>
       </dl>
 
       <figure class="control-demo__plot">
-        <canvas data-cd-plot aria-hidden="true"></canvas>
+        <canvas data-cd-feet aria-hidden="true"></canvas>
+        <figcaption>Footfalls, last 3 s: a bar means that foot is on the ground</figcaption>
+      </figure>
+      <figure class="control-demo__plot">
+        <canvas data-cd-speed aria-hidden="true"></canvas>
         <figcaption>
-          <span class="control-demo__key control-demo__key--theta"></span>θ(t)
-          <span class="control-demo__key control-demo__key--u"></span>u(t), last 6 s
+          <span class="control-demo__key control-demo__key--v"></span>speed
+          <span class="control-demo__key control-demo__key--vd"></span>target, last 6 s
         </figcaption>
       </figure>
 
       <div class="control-demo__controls">
-        <button class="btn" type="button" data-cd-action="left" aria-label="Nudge the pendulum left">Nudge ←</button>
-        <button class="btn" type="button" data-cd-action="right" aria-label="Nudge the pendulum right">Nudge →</button>
-        <button class="btn" type="button" data-cd-action="knock">Knock over</button>
+        <button class="btn" type="button" data-cd-action="back" aria-label="Push the robot backward">Push ←</button>
+        <button class="btn" type="button" data-cd-action="fwd" aria-label="Push the robot forward">Push →</button>
         <button class="btn" type="button" data-cd-action="reset">Reset</button>
         <button class="btn btn--subtle control-demo__power" type="button" data-cd-power aria-pressed="true">
           Controller: <span data-cd-power-label>on</span>
@@ -50,11 +69,24 @@
   <details class="control-demo__details">
     <summary>How it works</summary>
     <p>
-      Cart 1&nbsp;kg, pole 0.2&nbsp;kg at 0.5&nbsp;m, force limited to ±25&nbsp;N, integrated with RK4 at 1&nbsp;kHz.
-      Near upright, an LQR designed on the linearized model (Q&nbsp;=&nbsp;diag(10,&nbsp;1,&nbsp;60,&nbsp;2), R&nbsp;=&nbsp;0.2)
-      gives u&nbsp;=&nbsp;7.07x&nbsp;+&nbsp;8.50ẋ&nbsp;+&nbsp;57.25θ&nbsp;+&nbsp;12.26θ̇, with closed-loop poles
-      −7.71, −5.57 and −1.42&nbsp;±&nbsp;1.10j. Past 0.9&nbsp;rad, an energy-pumping swing-up takes over
-      and hands back to the LQR inside 0.4&nbsp;rad.
+      <strong>Gaits.</strong> One clock runs through each stride; every leg has a phase offset and is on
+      the ground for a fixed fraction of the stride (the duty factor). Walk, trot, pace, bound, gallop and
+      pronk differ only in those numbers, which is why switching between them is just a blend.
+    </p>
+    <p>
+      <strong>Physics.</strong> A planted leg pushes along its own axis, so it acts like an inverted
+      pendulum: the body speeds up while it is ahead of the foot and slows down while behind it. The body's
+      bounce and pitch follow from how much weight the planted legs carry (that is where the hops in pronk
+      and bound come from).
+    </p>
+    <p>
+      <strong>Control.</strong> Each swinging foot aims for
+      x<sub>hip</sub> + (neutral point) + k<sub>v</sub>(v − v<sub>target</sub>): the neutral point is where a
+      foot must land so that a stance neither speeds the robot up nor slows it down (the inverted-pendulum
+      version of Raibert's v·T<sub>stance</sub>/2), and the second term is the feedback that undoes a push,
+      with a slow integral trim. The planted legs also shift weight between each other to help, within what
+      their foot positions allow. Turn the controller off and only the neutral point is left: nothing pulls
+      the speed back, and in walk and trot the pendulum drift even makes it creep away.
     </p>
   </details>
 

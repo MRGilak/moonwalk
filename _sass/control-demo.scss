@@ -1,6 +1,6 @@
 /* ==========================================================================
    Live control demo (home page) — markup: _includes/control_demo.html,
-   behaviour: assets/js/control-demo.js. Uses the Fluent tokens from
+   behavior: assets/js/control-demo.js. Uses the Fluent tokens from
    _sass/fluent.scss (--surface, --stroke, --accent, …).
    ========================================================================== */
 
@@ -25,17 +25,17 @@
   border-radius: var(--radius-l, 12px);
   background: var(--subtle);
   border: 1px solid var(--stroke);
+  display: flex;
 }
 
 .control-demo__canvas {
   display: block;
+  flex: 1 1 auto;
   width: 100%;
-  height: clamp(220px, 32vw, 380px);
+  min-height: clamp(220px, 32vw, 380px);
   border-radius: inherit;
-  cursor: grab;
-  touch-action: none; /* let pointer drags push the pendulum instead of scrolling */
+  cursor: pointer;
   outline: none;
-  &:active { cursor: grabbing; }
   &:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 
@@ -80,17 +80,42 @@
   }
 }
 
-.control-demo__mode {
-  display: inline-block;
-  padding: 0 0.5rem;
-  border-radius: 999px;
-  font-family: var(--font-ui, inherit);
+.control-demo__hint {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.5rem;
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.control-demo__gaits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  .chip {
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.85rem;
+    border: 1px solid var(--stroke);
+    transition: background-color var(--dur-fast, 0.15s), color var(--dur-fast, 0.15s);
+    &[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    &:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  }
+}
+
+.control-demo__speed {
+  display: grid;
+  gap: 0.3rem;
   font-size: 0.85rem;
-  font-weight: 600;
-  background: var(--accent-soft);
-  color: var(--links);
-  &[data-mode="swing"] { background: rgba(245, 160, 90, 0.18); color: #f5a05a; }
-  &[data-mode="off"] { background: var(--subtle-hover); color: var(--text-secondary); }
+  color: var(--text-secondary);
+  output { color: var(--text-strong); font-variant-numeric: tabular-nums; margin-left: 0.25rem; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
 }
 
 .control-demo__plot {
@@ -98,7 +123,7 @@
   canvas {
     display: block;
     width: 100%;
-    height: 92px;
+    height: 84px;
     border-radius: var(--radius-m, 8px);
     background: var(--subtle);
     border: 1px solid var(--stroke);
@@ -120,8 +145,8 @@
   margin-left: 0.4rem;
   border-radius: 2px;
   &:first-child { margin-left: 0; }
-  &--theta { background: var(--accent); }
-  &--u { background: var(--text-secondary); }
+  &--v { background: var(--accent); }
+  &--vd { background: repeating-linear-gradient(90deg, var(--text-secondary) 0 4px, transparent 4px 7px); }
 }
 
 .control-demo__controls {
@@ -138,6 +163,7 @@
   color: var(--text-secondary);
   summary { cursor: pointer; color: var(--links); width: fit-content; }
   p { margin: 0.5rem 0 0; max-width: 80ch; text-align: left; color: var(--text-secondary); }
+  strong { color: var(--text-strong); }
 }
 
 .visually-hidden {
@@ -154,10 +180,16 @@
 
 @media (max-width: 900px) {
   .control-demo__body { grid-template-columns: 1fr; }
+  /* keep what you press right under the robot */
+  .control-demo__gaits { order: 1; }
+  .control-demo__speed { order: 2; }
+  .control-demo__controls { order: 3; }
+  .control-demo__readouts { order: 4; }
+  .control-demo__plot { order: 5; }
 }
 
 @media (max-width: 640px) {
-  .control-demo__canvas { height: 240px; }
-  .control-demo__controls .btn { flex: 1 1 calc(50% - 0.4rem); }
+  .control-demo__canvas { min-height: 250px; }
+  .control-demo__controls .btn { flex: 1 1 calc(33% - 0.4rem); }
   .control-demo__power { flex-basis: 100% !important; }
 }
