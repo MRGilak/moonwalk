@@ -568,7 +568,11 @@ html[data-theme="light"] .theme-toggle svg { transform: rotate(180deg); }
   min-height: #{"min(62vh, 600px)"};
   padding-bottom: 0.5rem;
 
-  header h1, .hero__intro h1 { margin: 0.3rem 0 0.6rem; min-height: 1.3em; }
+  header h1, .hero__intro h1 {
+    display: block;   /* an older rule made it inline-block, so its width/height followed the text */
+    margin: 0.3rem 0 0.6rem;
+    min-height: 0;
+  }
   .hero__intro > p { font-size: clamp(1rem, calc(0.95rem + 0.3vw), 1.15rem); max-width: 60ch; }
 }
 
@@ -674,6 +678,12 @@ html[data-theme="light"] .theme-toggle svg { transform: rotate(180deg); }
   }
 }
 
+/* Typing heading: every phrase is stacked invisibly in one grid cell so the
+   heading keeps the height of the longest phrase (see typing-animation.js). */
+.typing-stage { display: grid; }
+.typing-stage > * { grid-area: 1 / 1; }
+.typing-ghost { visibility: hidden; }
+
 /* ---------- Home: sections ---------- */
 .home-section { margin-top: clamp(1.5rem, 4vw, 3rem); }
 .home-section > h2, .section-head h2 { margin: 0 0 1.25rem; }
@@ -737,20 +747,31 @@ ul.card-grid {
     color: var(--text);
     text-align: left;
   }
+  /* Media keeps its own shape by default (nothing is cropped).
+     Knobs:
+       --media-aspect : force a frame shape, e.g. 16 / 9. Set per project with
+                        `image_aspect: "16 / 9"` in its front matter.
+       --media-fit    : cover (fill the frame, may crop) | contain (whole
+                        picture, may letterbox). Only matters with a forced aspect. */
   .card__media {
     order: 1;
-    aspect-ratio: 16 / 10;
+    display: flex;
+    align-items: center;
+    aspect-ratio: var(--media-aspect, auto);
     overflow: hidden;
     background: var(--surface-solid);
     border-bottom: 1px solid var(--stroke);
     img, video {
       display: block;
       width: 100%;
-      height: 100%;
+      height: auto;
       margin: 0;
-      object-fit: cover;
+      object-fit: var(--media-fit, cover);
       transition: transform 600ms var(--ease-out);
     }
+  }
+  .card__media[style*="--media-aspect"] {
+    img, video { height: 100%; }
   }
   &:hover .card__media img, &:hover .card__media video { transform: scale(1.05); }
 
@@ -768,7 +789,7 @@ ul.card-grid {
     grid-column: span 2;
     > a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
     .card__content { order: 1; justify-content: center; padding: 1.5rem; }
-    .card__media { order: 2; aspect-ratio: auto; min-height: 260px; border-bottom: 0; border-left: 1px solid var(--stroke); }
+    .card__media { order: 2; border-bottom: 0; border-left: 1px solid var(--stroke); }
     .header { font-size: 1.35rem; }
   }
 }

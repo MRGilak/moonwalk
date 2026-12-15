@@ -23,7 +23,7 @@
         </div>
 
         {% if item.image or item.image_video %}
-          <div class="card__media">
+          <div class="card__media"{% if item.image_aspect or item.image_fit %} style="{% if item.image_aspect %}--media-aspect: {{ item.image_aspect }};{% endif %}{% if item.image_fit %} --media-fit: {{ item.image_fit }};{% endif %}"{% endif %}>
             {% if item.image_video or item.image contains '.mp4' %}
               {%- assign _src = item.image_video | default: item.image -%}
               {%- assign _poster = item.image -%}

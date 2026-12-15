@@ -19,9 +19,17 @@ document.addEventListener('DOMContentLoaded', function() {
   const originalDesc = headerDesc ? headerDesc.textContent : '';
   const phrases = [originalTitle, 'Robotics Control Engineer'].filter(Boolean);
   
-  // Clear the title text and add typing cursor
-  headerTitle.textContent = '';
-  headerTitle.innerHTML = '<span class="typing-text"></span><span class="typing-cursor">|</span>';
+  // Clear the title text and add typing cursor.
+  // Invisible "ghost" copies of every phrase sit in the same grid cell as the
+  // live text, so the heading is always as tall as its longest phrase and the
+  // page below never jumps when the text wraps to a second line.
+  const escapeHtml = (t) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  headerTitle.setAttribute('aria-label', originalTitle.trim());
+  headerTitle.innerHTML =
+    '<span class="typing-stage">' +
+      phrases.map((p) => '<span class="typing-ghost" aria-hidden="true">' + escapeHtml(p.trim()) + '|</span>').join('') +
+      '<span class="typing-live" aria-hidden="true"><span class="typing-text"></span><span class="typing-cursor">|</span></span>' +
+    '</span>';
   
   const typingText = headerTitle.querySelector('.typing-text');
   const cursor = headerTitle.querySelector('.typing-cursor');

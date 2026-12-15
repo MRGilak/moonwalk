@@ -1,350 +1,615 @@
 <!doctype html>
-<html>
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <title>Notes Graph</title>
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="description" content="An interactive map of how my notes link to each other." />
   <!-- Favicon -->
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/favicon/logo-256.png">
-  <link rel="icon" type="image/png" sizes="512x512" href="/assets/images/favicon/logo-512.png">
-  <link rel="icon" type="image/png" sizes="256x256" href="/assets/images/favicon/logo-256.png">
-  <link rel="icon" type="image/png" sizes="128x128" href="/assets/images/favicon/logo-128.png">
   <link rel="icon" type="image/png" sizes="64x64" href="/assets/images/favicon/logo-64.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon/logo-32.png">
-  <link rel="icon" type="image/png" sizes="24x24" href="/assets/images/favicon/logo-24.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/images/favicon/logo-16.png">
+  <script>
+    // Apply the saved theme before first paint (same key as the rest of the site; site default is dark).
+    (function () {
+      var t = localStorage.getItem('theme');
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    })();
+  </script>
   <style>
-    html,body{height:100%;width:100%;margin:0;padding:0}
-    html{
-      --bg: #FFF;
-      --bg-secondary: #f3f4f6;
-      --headings: #1e293b;
-      --text: #374151;
-      --text-secondary: #6b7280;
-      --links: #6366f1;
+    @font-face { font-family: "Inter"; src: url("/assets/fonts/inter/latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Inter"; src: url("/assets/fonts/inter/latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+    /* Same Fluent tokens as _sass/fluent.scss, kept local because this page is standalone. */
+    :root {
+      --font-ui: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", "Inter", -apple-system, BlinkMacSystemFont, roboto, sans-serif;
+      --radius-m: 8px; --radius-l: 12px;
+      --ease-out: cubic-bezier(0.1, 0.9, 0.2, 1);
     }
-    html{
-      --notes-graph-bg: url('/assets/images/bg-desktop-notes-light.jpg');
-      --notes-graph-node: #6366f1;
-      --notes-graph-node-border: #1e293b;
-      --notes-graph-node-text: #0f172a;
-      --notes-graph-edge: rgba(30, 41, 59, 0.18);
-      --notes-graph-edge-arrow: rgba(30, 41, 59, 0.45);
-      --notes-graph-panel: rgba(255, 255, 255, 0.28);
-      --notes-graph-panel-border: rgba(255, 255, 255, 0.35);
+    html[data-theme="dark"] {
+      --bg: #1f242a; --text: #adb5bd; --text-strong: #e8ecf3; --text-secondary: #9ca3af;
+      --accent: #91a7ff; --accent-text: #0b1026; --accent-soft: rgba(145, 167, 255, 0.16);
+      --surface: rgba(32, 36, 44, 0.72); --surface-solid: #22262e;
+      --stroke: rgba(255, 255, 255, 0.08); --stroke-strong: rgba(255, 255, 255, 0.14); --stroke-top: rgba(255, 255, 255, 0.08);
+      --subtle-hover: rgba(255, 255, 255, 0.08);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 2px rgba(0, 0, 0, 0.3);
+      --graph-bg: url('/assets/images/bg-desktop-notes-dark.jpg');
+      --scrim: rgba(16, 18, 24, 0.45);
+      color-scheme: dark;
     }
-    html[data-theme="dark"]{
-      --bg: #1f242A;
-      --bg-secondary: #323945;
-      --headings: #74c0fc;
-      --text: #adb5bd;
-      --text-secondary: #9CA3AF;
-      --links: #91A7FF;
-      --notes-graph-bg: url('/assets/images/bg-desktop-notes-dark.jpg');
-      --notes-graph-node: #91A7FF;
-      --notes-graph-node-border: #74c0fc;
-      --notes-graph-node-text: #f8fafc;
-      --notes-graph-edge: rgba(255, 255, 255, 0.18);
-      --notes-graph-edge-arrow: rgba(255, 255, 255, 0.42);
-      --notes-graph-panel: rgba(31, 36, 42, 0.84);
-      --notes-graph-panel-border: rgba(145, 167, 255, 0.28);
+    html[data-theme="light"] {
+      --bg: #f6f7fb; --text: #374151; --text-strong: #111827; --text-secondary: #6b7280;
+      --accent: #4f46e5; --accent-text: #fff; --accent-soft: rgba(79, 70, 229, 0.10);
+      --surface: rgba(255, 255, 255, 0.78); --surface-solid: #fbfbfd;
+      --stroke: rgba(0, 0, 0, 0.07); --stroke-strong: rgba(0, 0, 0, 0.12); --stroke-top: rgba(255, 255, 255, 0.9);
+      --subtle-hover: rgba(0, 0, 0, 0.06);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 0 2px rgba(0, 0, 0, 0.08);
+      --graph-bg: url('/assets/images/bg-desktop-notes-light.jpg');
+      --scrim: rgba(255, 255, 255, 0.35);
+      color-scheme: light;
     }
-    body{
-      background-color: var(--bg);
-      background-image: var(--notes-graph-bg);
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      position: fixed; inset: 0; overflow: hidden;
+      background: var(--bg) var(--graph-bg) center / cover no-repeat;
       color: var(--text);
-      overflow: hidden;
-      font-family: "Inter", -apple-system, "avenir next", avenir, roboto, noto, ubuntu, "helvetica neue", helvetica, sans-serif;
+      font: 15px/1.5 var(--font-ui);
+      -webkit-font-smoothing: antialiased;
     }
-    html[data-theme="dark"] body{color:var(--text)}
-    #cy{position:absolute;inset:0}
-    .graph-hud{
-      position:fixed;
-      left:16px;
-      top:16px;
-      z-index:20;
-      max-width:min(420px, calc(100vw - 32px));
-      padding:12px 14px;
-      border:1px solid var(--notes-graph-panel-border);
-      border-radius:14px;
-      background:var(--notes-graph-panel);
-      backdrop-filter: blur(14px);
-      box-shadow: 0 10px 30px rgba(0,0,0,0.22);
+    /* soften the photo so the graph reads clearly */
+    body::before { content: ""; position: fixed; inset: 0; background: var(--scrim); pointer-events: none; }
+    #cy { position: absolute; inset: 0; z-index: 1; }
+
+    .surface {
+      background: var(--surface);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius-l);
+      box-shadow: var(--shadow), inset 0 1px 0 var(--stroke-top);
+      -webkit-backdrop-filter: blur(24px) saturate(140%);
+      backdrop-filter: blur(24px) saturate(140%);
     }
-    .graph-hud h1{
-      margin:0 0 4px 0;
-      font-size:1rem;
-      line-height:1.2;
-      color: var(--headings);
+
+    /* ---------- Top toolbar ---------- */
+    .toolbar {
+      position: fixed; z-index: 10;
+      top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px;
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px;
     }
-    .graph-hud p{
-      margin:0;
-      font-size:0.85rem;
-      line-height:1.5;
-      color: var(--text-secondary);
+    .toolbar__title { display: flex; flex-direction: column; line-height: 1.2; margin-right: 4px; white-space: nowrap; }
+    .toolbar__title strong { color: var(--text-strong); font-size: 15px; }
+    .toolbar__title span { color: var(--text-secondary); font-size: 12px; }
+    .spacer { flex: 1; }
+
+    .btn, .icon-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 36px; padding: 0 12px;
+      border: 1px solid transparent; border-radius: var(--radius-m);
+      background: transparent; color: var(--text);
+      font: inherit; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-out), transform 150ms var(--ease-out);
     }
-    .graph-controls{
-      position:fixed;
-      right:16px;
-      top:16px;
-      z-index:20;
-      display:flex;
-      gap:8px;
-      align-items:center;
+    .btn:hover, .icon-btn:hover { background: var(--subtle-hover); color: var(--text-strong); }
+    .btn:active, .icon-btn:active { transform: scale(0.96); }
+    .btn--accent { background: var(--accent); color: var(--accent-text); }
+    .btn--accent:hover { background: var(--accent); color: var(--accent-text); filter: brightness(1.08); }
+    .icon-btn { width: 36px; padding: 0; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .search { position: relative; flex: 0 1 300px; min-width: 120px; }
+    .search input {
+      width: 100%; height: 36px; padding: 0 64px 0 34px;
+      border: 1px solid var(--stroke-strong); border-bottom-width: 2px; border-radius: var(--radius-m);
+      background: var(--surface-solid); color: var(--text-strong);
+      font: inherit; font-size: 14px;
     }
-    .graph-button{
-      appearance:none;
-      border:1px solid var(--notes-graph-panel-border);
-      background:var(--bg-secondary);
-      color:var(--headings);
-      border-radius:999px;
-      padding:10px 14px;
-      cursor:pointer;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 10px 30px rgba(0,0,0,0.14);
-      font: inherit;
-      line-height:1;
+    .search input:focus { outline: none; border-bottom-color: var(--accent); }
+    .search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); pointer-events: none; }
+    .search__count { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--text-secondary); pointer-events: none; }
+
+    /* ---------- Legend / category filter ---------- */
+    .legend {
+      position: fixed; z-index: 10;
+      left: 12px; bottom: max(12px, env(safe-area-inset-bottom));
+      display: flex; flex-wrap: wrap; gap: 6px;
+      max-width: calc(100vw - 24px);
+      padding: 8px;
     }
-    .graph-button:hover,
-    .graph-button:focus-visible{
-      outline:none;
-      border-color: var(--links);
-      color: var(--links);
+    .chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 32px; padding: 0 12px;
+      border: 1px solid var(--stroke-strong); border-radius: 999px;
+      background: transparent; color: var(--text-strong);
+      font: inherit; font-size: 13px; cursor: pointer;
+      transition: opacity 150ms, background-color 150ms;
     }
-    .theme-toggle{
-      appearance:none;
-      border:2px solid var(--links);
-      background:var(--bg-secondary);
-      color:var(--headings);
-      border-radius:999px;
-      width:48px;
-      height:48px;
-      padding:0;
-      cursor:pointer;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 10px 30px rgba(0,0,0,0.18);
-      display:grid;
-      place-items:center;
+    .chip:hover { background: var(--subtle-hover); }
+    .chip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+    .chip small { color: var(--text-secondary); }
+    .chip[aria-pressed="false"] { opacity: 0.45; }
+    .chip[aria-pressed="false"] .dot { background: transparent; box-shadow: inset 0 0 0 2px var(--c); }
+
+    .hint {
+      position: fixed; z-index: 10;
+      right: 12px; bottom: max(12px, env(safe-area-inset-bottom));
+      padding: 8px 12px; font-size: 12px; color: var(--text-secondary);
     }
-    .theme-toggle:hover,
-    .theme-toggle:focus-visible{
-      color: var(--links);
-      outline:none;
-      box-shadow: 0 0 0 3px rgba(145, 167, 255, 0.25), 0 10px 30px rgba(0,0,0,0.18);
+
+    /* ---------- Details card ---------- */
+    .details {
+      position: fixed; z-index: 11;
+      top: 76px; right: 12px; width: 320px; max-height: calc(100vh - 150px);
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 16px; overflow: auto;
+      transform: translateX(16px); opacity: 0; visibility: hidden;
+      transition: transform 250ms var(--ease-out), opacity 250ms var(--ease-out), visibility 0s linear 250ms;
     }
-    .theme-toggle svg{display:block}
-    .graph-hint{
-      position:fixed;
-      left:16px;
-      bottom:16px;
-      z-index:20;
-      padding:8px 12px;
-      border-radius:999px;
-      border:1px solid var(--notes-graph-panel-border);
-      background:var(--notes-graph-panel);
-      backdrop-filter: blur(14px);
-      color:var(--text-secondary);
-      font-size:0.8rem;
+    .details.is-open { transform: none; opacity: 1; visibility: visible; transition-delay: 0s; }
+    .details__close { position: absolute; top: 8px; right: 8px; }
+    .details__cat { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+    .details__cat .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+    .details h2 { margin: 0; padding-right: 28px; font-size: 18px; line-height: 1.3; color: var(--text-strong); }
+    .details__path { margin: 0; font-size: 12px; color: var(--text-secondary); }
+    .details h3 { margin: 6px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-secondary); }
+    .details ul { margin: 0; padding: 0; list-style: none; }
+    .details li button {
+      display: flex; align-items: center; gap: 8px; width: 100%;
+      padding: 6px 8px; border: 0; border-radius: 6px; background: transparent;
+      color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
     }
-    html[data-theme="dark"] .graph-hud h1,
-    html[data-theme="dark"] .graph-button,
-    html[data-theme="dark"] .theme-toggle{
-      color: var(--text);
+    .details li button:hover { background: var(--subtle-hover); color: var(--text-strong); }
+    .details li .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+    .details__empty { font-size: 13px; color: var(--text-secondary); }
+
+    .status {
+      position: fixed; inset: 0; z-index: 5; display: grid; place-items: center;
+      color: var(--text-secondary); font-size: 14px; pointer-events: none;
     }
-    html[data-theme="dark"] .graph-hud p,
-    html[data-theme="dark"] .graph-hint{
-      color: var(--text-secondary);
+    .status[hidden] { display: none; }
+
+    /* ---------- Phones ---------- */
+    @media (max-width: 760px) {
+      .toolbar { flex-wrap: wrap; }
+      .toolbar__title span, .hide-sm { display: none; }
+      .search { order: 10; flex: 1 1 100%; }
+      .hint { display: none; }
+      .legend { flex-wrap: nowrap; overflow-x: auto; right: 12px; scrollbar-width: none; }
+      .chip { flex: none; }
+      .details {
+        top: auto; left: 12px; right: 12px; bottom: 72px; width: auto; max-height: 45vh;
+        transform: translateY(16px);
+      }
     }
-    html[data-theme="dark"] .graph-button:hover,
-    html[data-theme="dark"] .graph-button:focus-visible,
-    html[data-theme="dark"] .theme-toggle:hover,
-    html[data-theme="dark"] .theme-toggle:focus-visible{
-      color: var(--links);
-    }
-    @media (max-width: 700px){
-      .graph-hud{right:16px; max-width:none}
-      .graph-controls{top:auto; bottom:16px; right:16px}
-      .graph-hint{display:none}
+    @media (prefers-reduced-motion: reduce) {
+      .details, .btn, .icon-btn { transition: none; }
     }
   </style>
 </head>
 <body>
-  <div class="graph-hud">
-    <h1>Notes Graph</h1>
-    <p>Drag nodes to rearrange, click to open, or right-click a node to open it in a new tab.</p>
-  </div>
-  <div class="graph-controls">
-    <button id="reset-layout" class="graph-button" type="button" aria-label="Reset layout">Reset layout</button>
-    <button title="Toggle Theme" class="theme-toggle" type="button" aria-label="Toggle Theme">
-      <svg viewBox="0 0 32 32" width="24" height="24" fill="currentcolor" aria-hidden="true">
-        <circle cx="16" cy="16" r="14" fill="none" stroke="currentcolor" stroke-width="4"></circle>
+  <header class="toolbar surface">
+    <a class="btn" href="/notes/" aria-label="Back to all notes">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
+      <span class="hide-sm">Notes</span>
+    </a>
+    <div class="toolbar__title">
+      <strong>Notes graph</strong>
+      <span id="graph-stats">Loading…</span>
+    </div>
+    <div class="search">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>
+      <input id="search" type="search" placeholder="Find a note…" aria-label="Find a note" autocomplete="off" spellcheck="false" />
+      <span class="search__count" id="search-count"></span>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" id="fit" type="button" title="Fit the whole graph on screen">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg>
+      <span class="hide-sm">Fit</span>
+    </button>
+    <button class="btn" id="reset-layout" type="button" title="Forget dragged positions and lay the graph out again">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11.9 4M14 1.5V5h-3.5"/></svg>
+      <span class="hide-sm">Re-layout</span>
+    </button>
+    <button class="icon-btn" id="theme" type="button" title="Toggle theme" aria-label="Toggle dark theme">
+      <svg viewBox="0 0 32 32" width="18" height="18" fill="currentColor" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="4"></circle>
         <path d="M 16 0 A 16 16 0 0 0 16 32 z"></path>
       </svg>
     </button>
-  </div>
-  <div class="graph-hint">Scroll to zoom · drag to pan · drag nodes to move them</div>
-  <div id="cy"></div>
+  </header>
+
+  <nav class="legend surface" id="legend" aria-label="Filter by category"></nav>
+  <div class="hint surface">Hover to see links · click for details · double-click to open</div>
+
+  <aside class="details surface" id="details" aria-live="polite">
+    <button class="icon-btn details__close" id="details-close" type="button" aria-label="Close details">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg>
+    </button>
+    <span class="details__cat" id="d-cat"></span>
+    <h2 id="d-title"></h2>
+    <p class="details__path" id="d-path"></p>
+    <a class="btn btn--accent" id="d-open" href="#">Open note</a>
+    <h3>Links to</h3>
+    <ul id="d-out"></ul>
+    <h3>Linked from</h3>
+    <ul id="d-in"></ul>
+  </aside>
+
+  <div class="status" id="status">Loading graph…</div>
+  <div id="cy" role="application" aria-label="Interactive graph of notes"></div>
+
   <script>
-    function getPreferredTheme(){
-      const stored = localStorage.getItem('theme');
-      if (stored === 'light' || stored === 'dark') return stored;
-      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  (function () {
+    'use strict';
+
+    var LAYOUT_KEY = 'notes-graph-layout-v2';
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var root = document.documentElement;
+
+    // One colour per top-level notes folder (dark / light variants).
+    var PALETTE = {
+      'Control':          ['#7c9bff', '#4f6ff0'],
+      'Computer Science': ['#34c3b0', '#0f9488'],
+      'Robotics':         ['#f5a05a', '#d9731f'],
+      'Electronics':      ['#cf86e0', '#a24bbb'],
+      'Home':             ['#e5e7eb', '#6b7280']
+    };
+    var FALLBACK = ['#a3a3a3', '#737373'];
+
+    function isDark() { return root.getAttribute('data-theme') !== 'light'; }
+    function colorFor(cat) { return (PALETTE[cat] || FALLBACK)[isDark() ? 0 : 1]; }
+    function categoryOf(url) {
+      var parts = decodeURIComponent(url).split('/').filter(Boolean); // ["notes", "Control", ...]
+      return parts[1] || 'Other';
+    }
+    function folderPath(url) {
+      var parts = decodeURIComponent(url).split('/').filter(Boolean);
+      return parts.slice(1, -1).join(' › ');
+    }
+    function cssVar(name) { return getComputedStyle(root).getPropertyValue(name).trim(); }
+
+    // ---------- Script loading (cytoscape + fcose and its two dependencies) ----------
+    function loadScript(src) {
+      return new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = src; s.onload = resolve; s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+    var CDN = 'https://unpkg.com/';
+    loadScript(CDN + 'cytoscape@3.30.2/dist/cytoscape.min.js')
+      .then(function () {
+        // fcose needs layout-base and cose-base loaded first (they were missing before).
+        return loadScript(CDN + 'layout-base@2.0.1/layout-base.js')
+          .then(function () { return loadScript(CDN + 'cose-base@2.2.0/cose-base.js'); })
+          .then(function () { return loadScript(CDN + 'cytoscape-fcose@2.2.0/cytoscape-fcose.js'); })
+          .then(function () { if (window.cytoscapeFcose && !hasFcose()) cytoscape.use(window.cytoscapeFcose); })
+          .catch(function () { /* fall back to built-in cose layout */ });
+      })
+      .then(function () { return fetch('/assets/notes-graph.json').then(function (r) { return r.json(); }); })
+      .then(init)
+      .catch(function (err) {
+        document.getElementById('status').textContent = 'Could not load the graph (' + err + ').';
+      });
+
+    function hasFcose() {
+      try { return !!cytoscape('layout', 'fcose'); } catch (e) { return false; }
     }
 
-    function applyTheme(theme){
-      document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('theme', theme);
+    // ---------- Graph ----------
+    function init(data) {
+      var saved = null;
+      try { saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null'); } catch (e) {}
+
+      var idFor = function (u) { return 'n' + encodeURIComponent(u).replace(/%/g, '_'); };
+      var elements = [];
+      var known = new Set();
+      var cats = {};
+
+      data.nodes.forEach(function (n) {
+        var cat = categoryOf(n.id);
+        cats[cat] = (cats[cat] || 0) + 1;
+        known.add(n.id);
+        var el = { data: { id: idFor(n.id), label: n.title, url: n.id, cat: cat } };
+        if (saved && saved[n.id]) el.position = saved[n.id];
+        elements.push(el);
+      });
+      var seenEdges = new Set();
+      var degree = {};
+      data.edges.forEach(function (e) {
+        if (!known.has(e.source) || !known.has(e.target) || e.source === e.target) return;
+        var id = idFor(e.source) + '__' + idFor(e.target);
+        if (seenEdges.has(id)) return;
+        seenEdges.add(id);
+        degree[e.source] = (degree[e.source] || 0) + 1;
+        degree[e.target] = (degree[e.target] || 0) + 1;
+        elements.push({ data: { id: id, source: idFor(e.source), target: idFor(e.target) } });
+      });
+
+      // Size nodes by how connected they are (computed before the graph is created).
+      var maxDeg = 1;
+      Object.keys(degree).forEach(function (k) { maxDeg = Math.max(maxDeg, degree[k]); });
+      elements.forEach(function (el) {
+        if (!el.data.url) return;
+        var t = Math.sqrt((degree[el.data.url] || 0) / maxDeg);
+        el.data.size = Math.round(14 + t * 34);
+        el.data.font = Math.round(12 + t * 7);
+        el.data.color = colorFor(el.data.cat);
+      });
+
+      var cy = cytoscape({
+        container: document.getElementById('cy'),
+        elements: elements,
+        minZoom: 0.15,
+        maxZoom: 3,
+        boxSelectionEnabled: false,
+        style: buildStyle()
+      });
+      window.__notesGraphCy = cy;
+
+      document.getElementById('status').hidden = true;
+      document.getElementById('graph-stats').textContent =
+        cy.nodes().length + ' notes · ' + cy.edges().length + ' links';
+
+      runLayout(cy, !!saved);
+      buildLegend(cy, cats);
+      wireInteractions(cy);
+      wireSearch(cy);
+      wireToolbar(cy);
     }
 
-    function layoutStorageKey(){
-      return 'notes-graph-layout-v1';
+    function buildStyle() {
+      var text = cssVar('--text-strong');
+      var halo = cssVar('--surface-solid');
+      var accent = cssVar('--accent');
+      var dark = isDark();
+      var edge = dark ? 'rgba(255,255,255,0.22)' : 'rgba(30,41,59,0.22)';
+      return [
+        { selector: 'node', style: {
+          'width': 'data(size)', 'height': 'data(size)',
+          'background-color': 'data(color)',
+          'border-width': 2, 'border-color': halo, 'border-opacity': 0.9,
+          'label': 'data(label)',
+          'font-family': '"Segoe UI Variable Text", "Segoe UI", Inter, sans-serif',
+          'font-size': 'data(font)', 'font-weight': 600,
+          'color': text,
+          'text-valign': 'bottom', 'text-margin-y': 6,
+          'text-wrap': 'wrap', 'text-max-width': 140,
+          'text-outline-color': halo, 'text-outline-width': 3, 'text-outline-opacity': 0.85,
+          'min-zoomed-font-size': 9,  // labels fade out when zoomed far out
+          'transition-property': 'opacity, border-color, border-width, width, height',
+          'transition-duration': reduceMotion ? 0 : 200
+        }},
+        { selector: 'edge', style: {
+          'width': 1.4, 'line-color': edge, 'curve-style': 'bezier',
+          'target-arrow-shape': 'triangle', 'target-arrow-color': edge, 'arrow-scale': 0.7,
+          'transition-property': 'opacity, line-color, width', 'transition-duration': reduceMotion ? 0 : 200
+        }},
+        { selector: '.faded', style: { 'opacity': 0.12, 'text-opacity': 0 } },
+        { selector: 'node.focus', style: { 'border-color': accent, 'border-width': 4, 'z-index': 10, 'min-zoomed-font-size': 0 } },
+        { selector: 'node.neighbor', style: { 'min-zoomed-font-size': 0, 'z-index': 9 } },
+        { selector: 'edge.focus', style: { 'line-color': accent, 'target-arrow-color': accent, 'width': 2.6, 'z-index': 9 } },
+        { selector: 'node.match', style: { 'border-color': '#facc15', 'border-width': 4, 'min-zoomed-font-size': 0, 'z-index': 10 } },
+        { selector: 'node:selected', style: { 'border-color': accent, 'border-width': 5 } },
+        { selector: '.hidden', style: { 'display': 'none' } }
+      ];
     }
 
-    function loadSavedLayout(){
-      try {
-        return JSON.parse(localStorage.getItem(layoutStorageKey()) || 'null');
-      } catch (err) {
-        return null;
-      }
-    }
-
-    applyTheme(getPreferredTheme());
-
-    function loadCytoscape(cb){
-      if(window.cytoscape){ cb(); return; }
-      var s = document.createElement('script');
-      s.src = 'https://unpkg.com/cytoscape@3.25.1/dist/cytoscape.min.js';
-      s.onload = cb;
-      s.onerror = function(){ document.getElementById('cy').innerText = 'Failed to load cytoscape.js from CDN.'; };
-      document.head.appendChild(s);
-    }
-
-    function loadFcose(cb){
-      if (window.fcose) { cytoscape.use(window.fcose); cb(true); return; }
-      var s = document.createElement('script');
-      s.src = 'https://unpkg.com/cytoscape-fcose@2.2.0/cytoscape-fcose.js';
-      s.onload = function(){
-        if (window.fcose) cytoscape.use(window.fcose);
-        cb(!!window.fcose);
-      };
-      s.onerror = function(){ cb(false); };
-      document.head.appendChild(s);
-    }
-
-    function initGraph(){
-      fetch('/assets/notes-graph.json').then(r=>r.json()).then(data=>{
-        const idFor = u => encodeURIComponent(u);
-        const elements = [];
-        const nodeMap = new Map();
-        const savedLayout = loadSavedLayout();
-        const themeStyles = getComputedStyle(document.documentElement);
-        const nodeColor = themeStyles.getPropertyValue('--notes-graph-node').trim();
-        const nodeBorder = themeStyles.getPropertyValue('--notes-graph-node-border').trim();
-        const nodeText = themeStyles.getPropertyValue('--notes-graph-node-text').trim();
-        const edgeColor = themeStyles.getPropertyValue('--notes-graph-edge').trim();
-        const edgeArrow = themeStyles.getPropertyValue('--notes-graph-edge-arrow').trim();
-
-        data.nodes.forEach(n=>{
-          const id = idFor(n.id);
-          nodeMap.set(n.id,id);
-          const element = {data:{id:id,label:n.title,url:n.id}};
-          if (savedLayout && savedLayout[n.id]) {
-            element.position = savedLayout[n.id];
-          }
-          elements.push(element);
-        });
-        data.edges.forEach(e=>{
-          const s = nodeMap.get(e.source) || idFor(e.source);
-          const t = nodeMap.get(e.target) || idFor(e.target);
-          elements.push({data:{id: s+'-'+t, source:s, target:t}});
-        });
-
-        const layoutOptions = {
-          name: savedLayout ? 'preset' : (window.fcose ? 'fcose' : 'cose'),
-          fit:true,
-          padding:60,
-          randomize:true,
-          animate:true,
-          quality:'proof',
-          idealEdgeLength:170,
-          nodeRepulsion:14000,
-          gravity:0.08,
-          numIter:2500,
-          componentSpacing:60,
-          packComponents:true,
-          nodeDimensionsIncludeLabels:true
+    function runLayout(cy, usePreset) {
+      var opts;
+      if (usePreset) {
+        opts = { name: 'preset', fit: true, padding: 80 };
+      } else if (hasFcose()) {
+        opts = {
+          name: 'fcose', quality: 'proof', randomize: true,
+          animate: !reduceMotion, animationDuration: 900, fit: true, padding: 80,
+          nodeDimensionsIncludeLabels: true, packComponents: true,
+          idealEdgeLength: function () { return 110; },
+          nodeRepulsion: function () { return 9000; },
+          gravity: 0.25, gravityRangeCompound: 1.5, numIter: 3000, tile: true
         };
-
-        const cy = cytoscape({
-          container: document.getElementById('cy'),
-          elements: elements,
-          motionBlur: true,
-          textureOnViewport: true,
-          style: [
-            {selector:'node', style:{
-              'label':'data(label)',
-              'text-valign':'bottom',
-              'text-halign':'center',
-              'text-margin-y':10,
-              'font-size':13,
-              'font-family':'Inter, -apple-system, avenir next, avenir, roboto, noto, ubuntu, helvetica neue, helvetica, sans-serif',
-              'color':nodeText,
-              'background-color':nodeColor,
-              'border-color':nodeBorder,
-              'border-width':2.5,
-              'width':44,
-              'height':44,
-              'shape':'ellipse'
-            }},
-            {selector:'edge', style:{'width':5,'line-color':edgeColor,'target-arrow-color':edgeArrow,'source-arrow-color':edgeArrow,'curve-style':'bezier','target-arrow-shape':'triangle','arrow-scale':0.85,'opacity':0.98}}
-          ],
-          layout: layoutOptions,
-          userPanningEnabled:true,
-          userZoomingEnabled:true,
-          selectionType:'single'
-        });
-        window.__notesGraphCy = cy;
-
-        // Make nodes easier to grab and move with the mouse
-        cy.ready(()=>{
-          cy.nodes().grabify();
-        });
-
-        cy.on('tap', 'node', e=>{
-          const evt = e.originalEvent || {};
-          const url = e.target.data('url');
-          if(!url) return;
-          if(evt.metaKey || evt.ctrlKey || evt.button === 1){
-            window.open(url, '_blank', 'noopener');
-            return;
-          }
-          window.location.href = url;
-        });
-
-        cy.on('cxttap', 'node', e=>{
-          const url = e.target.data('url');
-          if(url){
-            window.open(url, '_blank', 'noopener');
-          }
-        });
-      }).catch(err=>{document.getElementById('cy').innerText='Error loading graph: '+err});
+      } else {
+        opts = { name: 'cose', animate: !reduceMotion, fit: true, padding: 80, nodeRepulsion: 12000, idealEdgeLength: 110, nodeDimensionsIncludeLabels: true };
+      }
+      cy.layout(opts).run();
     }
 
-    document.getElementById('reset-layout').addEventListener('click', ()=>{
-      window.location.reload();
-    });
+    function saveLayout(cy) {
+      var pos = {};
+      cy.nodes().forEach(function (n) { pos[n.data('url')] = n.position(); });
+      try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(pos)); } catch (e) {}
+    }
 
-    document.querySelector('.theme-toggle').addEventListener('click', ()=>{
-      const current = document.documentElement.getAttribute('data-theme') || getPreferredTheme();
-      const next = current === 'dark' ? 'light' : 'dark';
-      applyTheme(next);
-      window.location.reload();
-    });
+    // ---------- Legend / filter ----------
+    function buildLegend(cy, cats) {
+      var legend = document.getElementById('legend');
+      Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; }).forEach(function (cat) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip';
+        b.setAttribute('aria-pressed', 'true');
+        b.style.setProperty('--c', colorFor(cat));
+        b.dataset.cat = cat;
+        b.innerHTML = '<span class="dot"></span>' + cat + ' <small>' + cats[cat] + '</small>';
+        b.addEventListener('click', function () {
+          var on = b.getAttribute('aria-pressed') !== 'true';
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          cy.nodes().filter(function (n) { return n.data('cat') === cat; }).toggleClass('hidden', !on);
+        });
+        legend.appendChild(b);
+      });
+    }
 
-    loadCytoscape(()=>loadFcose(initGraph));
+    // ---------- Hover / select / open ----------
+    function wireInteractions(cy) {
+      var details = document.getElementById('details');
+      var pinned = null;
+
+      function focus(node) {
+        cy.batch(function () {
+          cy.elements().removeClass('focus neighbor faded');
+          if (!node) return;
+          var hood = node.closedNeighborhood();
+          cy.elements().not(hood).addClass('faded');
+          node.addClass('focus');
+          hood.nodes().not(node).addClass('neighbor');
+          node.connectedEdges().addClass('focus');
+        });
+      }
+
+      function open(node, newTab) {
+        var url = node.data('url');
+        if (newTab) window.open(url, '_blank', 'noopener');
+        else window.location.href = url;
+      }
+
+      function listItems(ul, nodes) {
+        ul.innerHTML = '';
+        if (!nodes.length) {
+          ul.innerHTML = '<li class="details__empty">None yet</li>';
+          return;
+        }
+        nodes.sort(function (a, b) { return a.data('label').localeCompare(b.data('label')); }).forEach(function (n) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.innerHTML = '<span class="dot" style="--c:' + colorFor(n.data('cat')) + '"></span>';
+          b.appendChild(document.createTextNode(n.data('label')));
+          b.addEventListener('click', function () { select(n, true); });
+          li.appendChild(b);
+          ul.appendChild(li);
+        });
+      }
+
+      function select(node, center) {
+        pinned = node;
+        cy.$(':selected').unselect();
+        node.select();
+        focus(node);
+        var cat = node.data('cat');
+        var catEl = document.getElementById('d-cat');
+        catEl.style.setProperty('--c', colorFor(cat));
+        catEl.innerHTML = '<span class="dot"></span>' + cat;
+        document.getElementById('d-title').textContent = node.data('label');
+        document.getElementById('d-path').textContent = folderPath(node.data('url'));
+        document.getElementById('d-open').href = node.data('url');
+        listItems(document.getElementById('d-out'), node.outgoers('node').toArray());
+        listItems(document.getElementById('d-in'), node.incomers('node').toArray());
+        details.classList.add('is-open');
+        var narrow = window.innerWidth <= 760;
+        if (center || narrow) {
+          // On phones the details sheet covers the lower half, so park the node in the top third.
+          var zoom = Math.max(cy.zoom(), 1);
+          var p = node.position();
+          var targetY = narrow ? cy.height() * 0.3 : cy.height() / 2;
+          var targetX = narrow ? cy.width() / 2 : (cy.width() - (details.offsetWidth || 0)) / 2;
+          cy.animate({ zoom: zoom, pan: { x: targetX - p.x * zoom, y: targetY - p.y * zoom } }, { duration: reduceMotion ? 0 : 400 });
+        }
+      }
+
+      function clearSelection() {
+        pinned = null;
+        cy.$(':selected').unselect();
+        details.classList.remove('is-open');
+        focus(null);
+      }
+
+      cy.on('mouseover', 'node', function (e) {
+        document.body.style.cursor = 'pointer';
+        if (!pinned) focus(e.target);
+      });
+      cy.on('mouseout', 'node', function () {
+        document.body.style.cursor = '';
+        if (!pinned) focus(null);
+      });
+      cy.on('tap', 'node', function (e) {
+        var ev = e.originalEvent || {};
+        if (ev.ctrlKey || ev.metaKey || ev.button === 1) { open(e.target, true); return; }
+        select(e.target, false);
+      });
+      cy.on('dbltap', 'node', function (e) { open(e.target, false); });
+      cy.on('cxttap', 'node', function (e) { open(e.target, true); });
+      cy.on('tap', function (e) { if (e.target === cy) clearSelection(); });
+      cy.on('dragfree', 'node', function () { saveLayout(cy); });
+
+      document.getElementById('details-close').addEventListener('click', clearSelection);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') clearSelection();
+      });
+
+      cy.__select = select;
+      cy.__clear = clearSelection;
+    }
+
+    // ---------- Search ----------
+    function wireSearch(cy) {
+      var input = document.getElementById('search');
+      var count = document.getElementById('search-count');
+      var matches = [];
+      var idx = 0;
+
+      function norm(s) { return s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, ''); }
+
+      input.addEventListener('input', function () {
+        var q = norm(input.value.trim());
+        cy.batch(function () {
+          cy.nodes().removeClass('match');
+          cy.elements().removeClass('faded');
+          matches = [];
+          idx = 0;
+          if (!q) return;
+          matches = cy.nodes(':visible').filter(function (n) { return norm(n.data('label')).indexOf(q) !== -1; }).toArray();
+          if (matches.length) {
+            cy.elements().addClass('faded');
+            matches.forEach(function (n) { n.removeClass('faded').addClass('match'); });
+          }
+        });
+        count.textContent = q ? (matches.length ? matches.length + ' found' : 'none') : '';
+      });
+
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && matches.length) {
+          e.preventDefault();
+          var n = matches[idx % matches.length];
+          idx++;
+          cy.__select(n, true);
+        } else if (e.key === 'Escape') {
+          input.value = '';
+          input.dispatchEvent(new Event('input'));
+          input.blur();
+        }
+      });
+
+      // "/" focuses search, like many apps
+      document.addEventListener('keydown', function (e) {
+        if (e.key === '/' && document.activeElement !== input) { e.preventDefault(); input.focus(); }
+      });
+    }
+
+    // ---------- Toolbar ----------
+    function wireToolbar(cy) {
+      document.getElementById('fit').addEventListener('click', function () {
+        cy.animate({ fit: { eles: cy.elements(':visible'), padding: 80 } }, { duration: reduceMotion ? 0 : 400 });
+      });
+      document.getElementById('reset-layout').addEventListener('click', function () {
+        try { localStorage.removeItem(LAYOUT_KEY); } catch (e) {}
+        cy.__clear();
+        runLayout(cy, false);
+      });
+      document.getElementById('theme').addEventListener('click', function () {
+        var next = isDark() ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        // Recolour in place instead of reloading the page.
+        cy.nodes().forEach(function (n) { n.data('color', colorFor(n.data('cat'))); });
+        cy.style(buildStyle());
+        document.querySelectorAll('.chip').forEach(function (c) { c.style.setProperty('--c', colorFor(c.dataset.cat)); });
+      });
+    }
+  })();
   </script>
 </body>
 </html>
