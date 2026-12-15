@@ -1,11 +1,24 @@
 ---
 permalink: /404.html
-layout: post
+layout: default
+title: Page not found
+sitemap: false
 ---
 
-<div class="error-404">
-  <h1>404</h1>
+<section class="error-404 surface" data-aos="fade-up">
+  <p class="error-404__code" aria-hidden="true">404</p>
+  <h1>This page wandered off</h1>
+  <p>The link may be old, or the note may have moved when I reorganized things.
+     Try searching for it, or start from one of these:</p>
+  <div class="error-404__actions">
+    <button type="button" class="btn btn--accent" data-palette-open data-index="{{ '/search-index.json' | relative_url }}">Search the site</button>
+    <a class="btn" href="{{ '/' | relative_url }}">Home</a>
+    <a class="btn" href="{{ '/notes/' | relative_url }}">All notes</a>
+    <a class="btn btn--subtle" href="{{ '/notes/graph.html' | relative_url }}">Notes graph</a>
+  </div>
+</section>
 
-  <p><strong>Page not found :(</strong></p>
-  <p>The requested page could not be found. I should probably be working on that :)</p>
-</div>
+<section class="home-section">
+  <h2>Recent notes</h2>
+  {% include recent_notes_list.html %}
+</section>

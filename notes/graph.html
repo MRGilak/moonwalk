@@ -279,13 +279,14 @@
         document.head.appendChild(s);
       });
     }
-    var CDN = 'https://unpkg.com/';
-    loadScript(CDN + 'cytoscape@3.30.2/dist/cytoscape.min.js')
+    // Self-hosted copies (cytoscape 3.30.2, layout-base 2.0.1, cose-base 2.2.0, cytoscape-fcose 2.2.0).
+    var LIB = '/assets/vendor/cytoscape/';
+    loadScript(LIB + 'cytoscape.min.js')
       .then(function () {
         // fcose needs layout-base and cose-base loaded first (they were missing before).
-        return loadScript(CDN + 'layout-base@2.0.1/layout-base.js')
-          .then(function () { return loadScript(CDN + 'cose-base@2.2.0/cose-base.js'); })
-          .then(function () { return loadScript(CDN + 'cytoscape-fcose@2.2.0/cytoscape-fcose.js'); })
+        return loadScript(LIB + 'layout-base.js')
+          .then(function () { return loadScript(LIB + 'cose-base.js'); })
+          .then(function () { return loadScript(LIB + 'cytoscape-fcose.js'); })
           .then(function () { if (window.cytoscapeFcose && !hasFcose()) cytoscape.use(window.cytoscapeFcose); })
           .catch(function () { /* fall back to built-in cose layout */ });
       })

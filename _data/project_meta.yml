@@ -1,0 +1,51 @@
+# Extra facts for project pages (_projects/*.md), keyed by file name.
+# Every field is optional; the same keys in a project's own front matter win.
+#
+#   status:        e.g. "Active", "Archived", "Published"
+#   period:        e.g. "2025 – present"
+#   tools:         list shown as chips
+#   repo:          code repository URL
+#   paper:         paper URL
+#   package:       package page URL (PyPI, File Exchange, ...)
+#   note_folders:  notes in these _notes/ sub-folders are listed as "Related notes"
+#   note_tags:     ...and notes with any of these tags
+#   notes:         ...and these specific notes (path inside _notes/)
+
+robot-quadrupedal:
+  note_folders: ["Robotics/Quadrupedal Robot"]
+
+quadrupedal-locomotion:
+  note_folders: ["Robotics/Quadrupedal Robot"]
+
+quadrupedal-simulation:
+  note_folders: ["Robotics/Quadrupedal Robot"]
+
+quadruped-identification:
+  note_folders: ["Robotics/Quadrupedal Robot"]
+
+contact-detection:
+  note_folders: ["Robotics/Quadrupedal Robot/Contact Detection"]
+  note_tags: ["Contact Detection"]
+
+active-disturbance-rejection-control:
+  tools: [Python, C++, MATLAB, Simulink]
+  repo: https://github.com/MRGilak/Active-Disturbance-Rejection-Controller
+  notes: ["Control/General Research in Control/Active Disturbance Rejection Control.md"]
+
+inverse-optimal-control:
+  status: Published
+  paper: https://ieeexplore.ieee.org/document/11285957/
+  note_folders: ["Control/Adaptive Control/MFAC"]
+
+manipulator-simulation:
+  tools: [MATLAB]
+  repo: https://github.com/MRGilak/manipulator
+
+model-predictive-control:
+  tools: [MATLAB]
+  repo: https://github.com/MRGilak/Model-Predictive-Control
+
+optimal-control:
+  tools: [MATLAB, Python]
+  repo: https://github.com/MRGilak/Optimal-Control
+  package: https://pypi.org/project/symocp/

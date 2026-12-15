@@ -77,6 +77,25 @@ kramdown:
 sass:
   style: :compressed
 
+# RSS/Atom feed for notes at /notes/feed.xml (jekyll-feed).
+feed:
+  collections:
+    notes:
+      path: "/notes/feed.xml"
+
+# Optional: privacy-friendly visitor counts. Sign up at https://www.goatcounter.com
+# and put your site code here (the "xyz" in xyz.goatcounter.com). Empty = off.
+goatcounter: ""
+
+# Optional: comments under notes via giscus (GitHub Discussions).
+# 1. Enable Discussions on the repo  2. install https://github.com/apps/giscus
+# 3. copy repo_id and category_id from https://giscus.app. Empty ids = off.
+giscus:
+  repo: "MRGilak/moonwalk"
+  repo_id: ""
+  category: "Comments"
+  category_id: ""
+
 plugins:
   - jekyll-feed
   - jekyll-seo-tag

@@ -1,0 +1,9 @@
+<!-- cspell:words goatcounter -->
+{%- comment -%}
+  Privacy-friendly visitor counts with GoatCounter (no cookies, no personal data).
+  Off until `goatcounter:` is set in _config.yml to your GoatCounter site code
+  (the "xyz" in https://xyz.goatcounter.com). Only counts on the production build.
+{%- endcomment -%}
+{%- if site.goatcounter and site.goatcounter != "" and jekyll.environment == "production" -%}
+<script data-goatcounter="https://{{ site.goatcounter }}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+{%- endif -%}

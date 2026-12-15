@@ -10,7 +10,12 @@ layout: default
 
   <section class="hero">
     <header class="hero__intro" data-aos="fade-up" data-aos-duration="900">
-      <div class="hero__eyebrow"><span class="hero__dot" aria-hidden="true"></span> Control · Estimation · Robotics</div>
+      {%- assign now_page = site.pages | where: "url", "/now/" | first -%}
+      {%- if now_page.focus -%}
+        <a class="hero__eyebrow" href="{{ '/now/' | relative_url }}" title="What I'm working on now"><span class="hero__dot" aria-hidden="true"></span> Now: {{ now_page.focus }}</a>
+      {%- else -%}
+        <div class="hero__eyebrow"><span class="hero__dot" aria-hidden="true"></span> Control · Estimation · Robotics</div>
+      {%- endif -%}
       <h1>{{ site.title }}</h1>
       {% if site.theme_config.show_description == true %}
         <p>{{ site.description }}</p>
@@ -49,6 +54,8 @@ layout: default
       {% endif %}
     </aside>
   </section>
+
+  {% include control_demo.html %}
 
   {{ content }}
 

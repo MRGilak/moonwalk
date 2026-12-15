@@ -1,0 +1,62 @@
+{%- comment -%}
+  Live control demo (home page). Behavior: assets/js/control-demo.js
+  (load it with defer, on the home page only). Styles: _sass/control-demo.scss.
+{%- endcomment -%}
+<section class="home-section control-demo" id="demo" data-control-demo aria-labelledby="control-demo-title">
+  <div class="section-head">
+    <h2 id="control-demo-title" data-aos="fade-up">Try it: an LQR keeping a pendulum upright</h2>
+  </div>
+  <p class="control-demo__lead">
+    A simulated cart and pendulum running in your browser. Drag or tap the pendulum to push it,
+    knock it over, or switch the controller off and watch it fall. When it falls, an energy-based
+    swing-up brings it back and the LQR takes over again.
+  </p>
+
+  <div class="control-demo__body surface">
+    <div class="control-demo__stage">
+      <canvas class="control-demo__canvas" data-cd-canvas tabindex="0" role="img"
+        aria-label="Cart and pendulum simulation. Use the left and right arrow keys to push the pendulum."></canvas>
+      <button class="btn btn--accent control-demo__start" type="button" data-cd-start hidden>Start simulation</button>
+    </div>
+
+    <div class="control-demo__side">
+      <dl class="control-demo__readouts">
+        <div><dt>Angle θ</dt><dd data-cd-theta>0.0°</dd></div>
+        <div><dt>Cart x</dt><dd data-cd-x>0.00 m</dd></div>
+        <div><dt>Force u</dt><dd data-cd-u>0.0 N</dd></div>
+        <div><dt>Mode</dt><dd><span class="control-demo__mode" data-cd-mode data-mode="lqr">LQR</span></dd></div>
+      </dl>
+
+      <figure class="control-demo__plot">
+        <canvas data-cd-plot aria-hidden="true"></canvas>
+        <figcaption>
+          <span class="control-demo__key control-demo__key--theta"></span>θ(t)
+          <span class="control-demo__key control-demo__key--u"></span>u(t), last 6 s
+        </figcaption>
+      </figure>
+
+      <div class="control-demo__controls">
+        <button class="btn" type="button" data-cd-action="left" aria-label="Nudge the pendulum left">Nudge ←</button>
+        <button class="btn" type="button" data-cd-action="right" aria-label="Nudge the pendulum right">Nudge →</button>
+        <button class="btn" type="button" data-cd-action="knock">Knock over</button>
+        <button class="btn" type="button" data-cd-action="reset">Reset</button>
+        <button class="btn btn--subtle control-demo__power" type="button" data-cd-power aria-pressed="true">
+          Controller: <span data-cd-power-label>on</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <details class="control-demo__details">
+    <summary>How it works</summary>
+    <p>
+      Cart 1&nbsp;kg, pole 0.2&nbsp;kg at 0.5&nbsp;m, force limited to ±25&nbsp;N, integrated with RK4 at 1&nbsp;kHz.
+      Near upright, an LQR designed on the linearized model (Q&nbsp;=&nbsp;diag(10,&nbsp;1,&nbsp;60,&nbsp;2), R&nbsp;=&nbsp;0.2)
+      gives u&nbsp;=&nbsp;7.07x&nbsp;+&nbsp;8.50ẋ&nbsp;+&nbsp;57.25θ&nbsp;+&nbsp;12.26θ̇, with closed-loop poles
+      −7.71, −5.57 and −1.42&nbsp;±&nbsp;1.10j. Past 0.9&nbsp;rad, an energy-pumping swing-up takes over
+      and hands back to the LQR inside 0.4&nbsp;rad.
+    </p>
+  </details>
+
+  <p class="visually-hidden" aria-live="polite" data-cd-live></p>
+</section>

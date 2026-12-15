@@ -1,0 +1,163 @@
+/* ==========================================================================
+   Live control demo (home page) — markup: _includes/control_demo.html,
+   behaviour: assets/js/control-demo.js. Uses the Fluent tokens from
+   _sass/fluent.scss (--surface, --stroke, --accent, …).
+   ========================================================================== */
+
+.control-demo__lead {
+  max-width: 70ch;
+  margin: 0 0 1.25rem;
+  color: var(--text);
+  text-align: left;
+}
+
+.control-demo__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+  gap: 1.25rem;
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  border-radius: var(--radius-xl, 16px);
+}
+
+.control-demo__stage {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--radius-l, 12px);
+  background: var(--subtle);
+  border: 1px solid var(--stroke);
+}
+
+.control-demo__canvas {
+  display: block;
+  width: 100%;
+  height: clamp(220px, 32vw, 380px);
+  border-radius: inherit;
+  cursor: grab;
+  touch-action: none; /* let pointer drags push the pendulum instead of scrolling */
+  outline: none;
+  &:active { cursor: grabbing; }
+  &:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+
+.control-demo__start {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  &[hidden] { display: none; }
+}
+
+.control-demo__side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.control-demo__readouts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+
+  div {
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-m, 8px);
+    background: var(--subtle);
+    border: 1px solid var(--stroke);
+  }
+  dt {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+  dd {
+    margin: 0;
+    font-family: "Roboto Mono", Consolas, monospace;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-strong);
+    white-space: nowrap;
+  }
+}
+
+.control-demo__mode {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  font-family: var(--font-ui, inherit);
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--links);
+  &[data-mode="swing"] { background: rgba(245, 160, 90, 0.18); color: #f5a05a; }
+  &[data-mode="off"] { background: var(--subtle-hover); color: var(--text-secondary); }
+}
+
+.control-demo__plot {
+  margin: 0;
+  canvas {
+    display: block;
+    width: 100%;
+    height: 92px;
+    border-radius: var(--radius-m, 8px);
+    background: var(--subtle);
+    border: 1px solid var(--stroke);
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+}
+.control-demo__key {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-left: 0.4rem;
+  border-radius: 2px;
+  &:first-child { margin-left: 0; }
+  &--theta { background: var(--accent); }
+  &--u { background: var(--text-secondary); }
+}
+
+.control-demo__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  .btn { min-height: 36px; padding: 0 0.8rem; font-size: 0.88rem; }
+}
+.control-demo__power[aria-pressed="false"] { color: var(--text-secondary); }
+
+.control-demo__details {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  summary { cursor: pointer; color: var(--links); width: fit-content; }
+  p { margin: 0.5rem 0 0; max-width: 80ch; text-align: left; color: var(--text-secondary); }
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 900px) {
+  .control-demo__body { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .control-demo__canvas { height: 240px; }
+  .control-demo__controls .btn { flex: 1 1 calc(50% - 0.4rem); }
+  .control-demo__power { flex-basis: 100% !important; }
+}

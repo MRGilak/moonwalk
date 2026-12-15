@@ -4,8 +4,6 @@ title: My Notes
 permalink: /notes/
 ---
 
-<a class="back-link" href="{{ "/" | relative_url }}">{{ site.theme_config.back_home_text }}</a>
-
 <h2>All Notes</h2>
 
 <div class="notes-search-box" data-notes-search data-index="{{ '/notes-search.json' | relative_url }}">

@@ -17,27 +17,73 @@ layout: default
       {% endfor %}
     </nav>
     <h1>{{ page.title }}</h1>
-    <p class="meta">{{ page.date | date: "%B %d, %Y" }}</p>
+    {%- assign _words = content | strip_html | number_of_words -%}
+    {%- assign _minutes = _words | divided_by: 200 | plus: 1 -%}
+    <p class="meta">{{ page.date | date: "%B %d, %Y" }} · {{ _minutes }} min read</p>
     {% include note_meta.html %}
 
   <!-- Note about AI summary (click to smooth-scroll to summary) -->
   <div class="ai-summary-note"><a href="#ai-summary-section">AI summary available at the end of the page</a></div>
   </header>
 
-  <div class="content">
+  <div class="content" data-toc-source>
     {{ content }}
   </div>
 
-  {% if page.backlinks %}
-  <div class="backlinks">
-    <h3>Links to this note</h3>
-    <ul>
-      {% for backlink in page.backlinks %}
-      <li><a href="{{ backlink.url }}">{{ backlink.title }}</a></li>
-      {% endfor %}
-    </ul>
-  </div>
+  {%- comment -%} ---------- Previous / next note in the same folder ---------- {%- endcomment -%}
+  {%- assign _parts = page.path | split: "/" -%}
+  {%- assign _file = _parts | last -%}
+  {%- assign _folder = page.path | remove: _file -%}
+  {%- assign _siblings = "" | split: "" -%}
+  {%- for n in site.notes -%}
+    {%- assign _rest = n.path | remove_first: _folder -%}
+    {%- assign _head = n.path | slice: 0, _folder.size -%}
+    {%- if _head == _folder -%}{%- unless _rest contains "/" -%}{%- assign _siblings = _siblings | push: n -%}{%- endunless -%}{%- endif -%}
+  {%- endfor -%}
+  {%- assign _siblings = _siblings | sort: "title" -%}
+  {%- assign _prev = nil -%}{%- assign _next = nil -%}
+  {%- for n in _siblings -%}
+    {%- if n.url == page.url -%}
+      {%- assign _i = forloop.index0 -%}
+      {%- if _i > 0 -%}{%- assign _pi = _i | minus: 1 -%}{%- assign _prev = _siblings[_pi] -%}{%- endif -%}
+      {%- assign _ni = _i | plus: 1 -%}{%- assign _next = _siblings[_ni] -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {% if _prev or _next %}
+    <nav class="note-pager" aria-label="More in this folder">
+      {% if _prev %}<a class="note-pager__link surface reveal" href="{{ _prev.url | relative_url }}" rel="prev"><span>&larr; Previous in folder</span><strong>{{ _prev.title }}</strong></a>{% else %}<span></span>{% endif %}
+      {% if _next %}<a class="note-pager__link note-pager__link--next surface reveal" href="{{ _next.url | relative_url }}" rel="next"><span>Next in folder &rarr;</span><strong>{{ _next.title }}</strong></a>{% endif %}
+    </nav>
   {% endif %}
+
+  {%- comment -%} ---------- Related: notes sharing a specific (non-folder) tag ---------- {%- endcomment -%}
+  {%- assign _generic = "Control,Computer Science,Robotics,Electronics" | split: "," -%}
+  {%- assign _related = "" | split: "" -%}
+  {%- for n in site.notes -%}
+    {%- if n.url == page.url or _related.size >= 4 -%}{%- continue -%}{%- endif -%}
+    {%- if n.url == _prev.url or n.url == _next.url -%}{%- continue -%}{%- endif -%}
+    {%- for t in page.tags -%}
+      {%- if _generic contains t -%}{%- continue -%}{%- endif -%}
+      {%- if n.tags contains t -%}{%- assign _related = _related | push: n -%}{%- break -%}{%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+  {% if _related.size > 0 %}
+    <section class="note-related">
+      <h2>Related notes</h2>
+      {% include note_tiles.html notes=_related %}
+    </section>
+  {% endif %}
+
+  {%- comment -%} ---------- This note's links, drawn from assets/notes-graph.json ---------- {%- endcomment -%}
+  <section class="note-connections" data-local-graph data-graph="{{ '/assets/notes-graph.json' | relative_url }}" hidden>
+    <div class="section-head">
+      <h2>Connections</h2>
+      <a class="btn btn--subtle" href="{{ '/notes/graph.html' | relative_url }}">Full graph &rarr;</a>
+    </div>
+    <div class="note-connections__canvas surface" data-local-graph-canvas></div>
+  </section>
+
+  {% include comments.html %}
 
   <!-- AI Summary Button -->
   <div id="ai-summary-section" class="ai-summary-container" style="margin: 2rem 0;">
@@ -56,3 +102,4 @@ layout: default
 
 <!-- AI Summary interactions (loading handled in default.html) -->
 <script src="{{ '/assets/js/ai-summary.js' | relative_url }}"></script>
+<script src="{{ '/assets/js/local-graph.js' | relative_url }}" defer></script>

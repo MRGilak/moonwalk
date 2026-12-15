@@ -816,3 +816,5 @@ pre, code {
 
 /* Fluent design layer — keep this import LAST so it wins over the rules above. */
 @import "fluent";
+@import "command-palette";
+@import "control-demo";

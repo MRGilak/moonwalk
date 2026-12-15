@@ -2,6 +2,8 @@
 layout: page
 title: Now
 permalink: /now/
+# One short line shown in the badge at the top of the home page.
+focus: MPC & whole-body control for a quadruped
 ---
 
 <!-- "Now" pages answer one question: what are you focused on right now?

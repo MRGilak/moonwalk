@@ -15,3 +15,6 @@ _site
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
+
+# Per-note social images, generated in CI by bin/generate_note_og.py
+/assets/og/

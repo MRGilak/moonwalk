@@ -26,25 +26,32 @@ permalink: /cv/
 
 ## Summary
 
-I am a control engineering student at Sharif University of Technology, working
-on nonlinear and optimal control, model predictive control, and legged
-robotics. I also help run control courses and labs, and work on a quadruped
-robotics platform.
+M.Sc. student in Control Engineering at Sharif University of Technology, with
+research and development experience in nonlinear control, optimal control, model
+predictive control, state estimation, and legged robotic systems. I have developed
+open-source control software with 3500+ installations through PyPI and MATLAB File
+Exchange.
 
 ## Education
 
-**Control Engineering (B.Sc.)** — Sharif University of Technology  
-*Expected graduation 2027*
+**M.Sc. in Electrical Engineering – Control Engineering** — Sharif University of Technology  
+*2024–Present* · GPA 19.24/20
+
+**B.Sc. in Electrical Engineering – Control Engineering** — Sharif University of Technology  
+*2019–2024*
 
 ## Experience
 
-**Teaching and lab work** — Sharif University of Technology  
-*2024–Present*  
-Linear Control, Industrial Control, Optimal Control, and Simulation in Control Lab.
+**Robotics Engineer** — Sharif University of Technology  
+*Sept 2025–Present*  
+MPC, whole-body control, state estimation and contact detection for a quadruped robot platform, in MuJoCo, Isaac Sim and on hardware.
 
-**Robotics work** — Fasta Robotics  
-*2025–Present*  
-Control, estimation, and contact detection on a quadruped robot platform.
+**Teaching Assistant & Lab Instructor** — Sharif University of Technology  
+*Sept 2024–Present*  
+Optimal Control and Industrial Control (assignments and projects); sole instructor for Linear Control Lab and Simulation in Control Lab.
+
+**Graduate Research Assistant & Lab Coordinator** — Sensor Fusion and Advanced Control Lab, Sharif University of Technology  
+*Jan 2025–Present*
 
 ## Selected publications
 

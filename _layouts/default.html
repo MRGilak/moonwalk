@@ -30,9 +30,13 @@
     <!-- Homepage-only behaviors: parallax + typing animation (one request) -->
     {% if page.layout == "home" %}
       <script src="{{ '/assets/js/bundle-home.js' | relative_url }}" defer></script>
+      <script src="{{ '/assets/js/control-demo.js' | relative_url }}" defer></script>
     {% endif %}
     <!-- Site-wide behaviors: fenced-code, fluent (nav, reveal light, TOC),
          reading-progress, back-to-top, copy-citation, lazy-images, lazy-video (one request) -->
     <script src="{{ '/assets/js/bundle-core.js' | relative_url }}" defer></script>
+    <!-- Ctrl+K site search -->
+    <script src="{{ '/assets/js/command-palette.js' | relative_url }}" defer></script>
+    {% include analytics.html %}
   </body>
 </html>

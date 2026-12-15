@@ -148,7 +148,7 @@
   /* ---------------- Table of contents ---------------- */
   function initToc() {
     var toc = document.querySelector('[data-toc]');
-    var content = document.querySelector('article.note .content');
+    var content = document.querySelector('[data-toc-source]');
     if (!toc || !content) return;
     var heads = content.querySelectorAll('h2, h3');
     if (heads.length < 2) return;

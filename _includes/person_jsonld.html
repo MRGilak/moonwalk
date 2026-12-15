@@ -1,0 +1,20 @@
+{%- comment -%}
+  Structured data so search engines understand who the site is about.
+  Shown on the home and About pages. sameAs comes from _data/home.yml footer links.
+{%- endcomment -%}
+{%- if page.layout == "home" or page.url == "/about/" -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": {{ site.author.name | jsonify }},
+  "alternateName": {{ site.author.alternate_name | jsonify }},
+  "url": {{ site.url | jsonify }},
+  "image": {{ '/assets/images/Mohammadreza Gilak.jpg' | absolute_url | jsonify }},
+  "jobTitle": "Control engineer",
+  "affiliation": { "@type": "CollegeOrUniversity", "name": "Sharif University of Technology" },
+  "knowsAbout": ["Control theory", "Model predictive control", "State estimation", "Legged robotics"],
+  "sameAs": [{% for e in site.data.home.footer_entries %}{{ e.url | jsonify }}{% unless forloop.last %}, {% endunless %}{% endfor %}]
+}
+</script>
+{%- endif -%}

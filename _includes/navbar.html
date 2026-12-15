@@ -25,6 +25,11 @@
     </nav>
 
     <div class="app-bar__actions">
+      <button type="button" class="palette-trigger" data-palette-open data-index="{{ '/search-index.json' | relative_url }}" aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>
+        <span class="palette-trigger__label">Search</span>
+        <kbd data-palette-key>Ctrl K</kbd>
+      </button>
       {% if site.theme_config.appearance_toggle %}
         {% include toggle_theme_button.html %}
       {% endif %}

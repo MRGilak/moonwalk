@@ -1,0 +1,292 @@
+/* ==========================================================================
+   Command palette (Ctrl+K search) — assets/js/command-palette.js
+   Uses the Fluent tokens from _sass/fluent.scss; import after it.
+   ========================================================================== */
+
+/* ---------- App bar trigger ---------- */
+.palette-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 36px;
+  margin: 0 0.25rem 0 0;
+  padding: 0 0.5rem 0 0.7rem;
+  border: 1px solid var(--stroke-strong);
+  border-radius: var(--radius-m);
+  background: var(--subtle, transparent);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.88rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--dur-fast, 150ms) var(--ease-out),
+    color var(--dur-fast, 150ms) var(--ease-out), transform var(--dur-fast, 150ms) var(--ease-out);
+
+  svg { flex: none; }
+  kbd {
+    padding: 0.15rem 0.4rem;
+    border: 1px solid var(--stroke-strong);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: var(--surface-solid, transparent);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+  &:hover { background: var(--subtle-hover); color: var(--text-strong); transform: none; }
+  &:active { transform: scale(0.97); }
+}
+
+@media (max-width: 819px) {
+  .palette-trigger {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    justify-content: center;
+    border-color: transparent;
+    background: transparent;
+    color: var(--text);
+    .palette-trigger__label, kbd { display: none; }
+  }
+}
+
+/* ---------- Dialog ---------- */
+html.palette-open { overflow: hidden; }
+
+dialog.palette {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: hidden;
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.38);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+  &[open] .palette__box { animation: palette-in var(--dur-med, 250ms) var(--ease-out); }
+  &[open]::backdrop { animation: palette-fade var(--dur-med, 250ms) var(--ease-out); }
+}
+
+@keyframes palette-in {
+  from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+}
+@keyframes palette-fade {
+  from { opacity: 0; }
+}
+
+.palette__box {
+  display: flex;
+  flex-direction: column;
+  width: #{"min(640px, calc(100vw - 2rem))"};
+  max-height: #{"min(560px, calc(100vh - 8rem))"};
+  margin: 10vh auto 0;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-l);
+  background: var(--surface-flyout);
+  -webkit-backdrop-filter: blur(30px) saturate(150%);
+  backdrop-filter: blur(30px) saturate(150%);
+  box-shadow: var(--shadow-28), inset 0 1px 0 var(--stroke-top, transparent);
+  overflow: hidden;
+}
+
+.palette__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.75rem 0.6rem 1rem;
+  border-bottom: 1px solid var(--stroke);
+}
+.palette__search-icon { flex: none; color: var(--text-secondary); }
+
+.palette__input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 1.05rem;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  &::placeholder { color: var(--text-secondary); }
+  &::-webkit-search-cancel-button { display: none; }
+  &:focus-visible { outline: none !important; }
+}
+
+.palette__close {
+  flex: none;
+  height: 28px;
+  padding: 0 0.5rem;
+  border: 1px solid var(--stroke-strong);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  &:hover { background: var(--subtle-hover); color: var(--text-strong); transform: none; }
+}
+
+.palette__list {
+  flex: 1;
+  min-height: 0;
+  padding: 0.35rem 0.5rem 0.6rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 0.5rem 0;
+}
+
+.palette__group { padding-top: 0.35rem; }
+.palette__group-label {
+  padding: 0.45rem 0.6rem 0.3rem;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.palette__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-m);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+
+  &::after { display: none !important; } // no animated link underline
+
+  &[aria-selected="true"] {
+    background: var(--subtle-hover);
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 25%;
+      bottom: 25%;
+      width: 3px;
+      border-radius: 3px;
+      background: var(--accent);
+    }
+  }
+}
+
+.palette__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.palette__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+.palette__title {
+  overflow: hidden;
+  color: var(--text-strong);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.palette__meta {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.palette__item mark {
+  padding: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.palette__empty {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 2.25rem 1rem;
+  color: var(--text-secondary);
+  text-align: center;
+  strong { color: var(--text-strong); font-weight: 600; }
+}
+
+.palette__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  padding: 0.55rem 1rem;
+  border-top: 1px solid var(--stroke);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+
+  kbd {
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--stroke-strong);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.7rem;
+  }
+}
+.palette__status { margin-left: auto; }
+
+/* ---------- Phones: full-width sheet ---------- */
+@media (max-width: 640px) {
+  .palette__box {
+    width: 100%;
+    max-height: none;
+    height: 100%;
+    margin: 0;
+    border-width: 0;
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  dialog.palette[open] .palette__box { animation-name: palette-up; }
+  .palette__input { font-size: 16px; } // stops iOS zooming into the field
+  .palette__item { min-height: 52px; }
+  .palette__foot { display: none; }
+}
+@keyframes palette-up {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.palette[open] .palette__box,
+  dialog.palette[open]::backdrop { animation: none; }
+}

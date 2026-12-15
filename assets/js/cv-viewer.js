@@ -8,7 +8,8 @@
 // Loaded as a module from cv.md only. If anything fails, the "Open" and
 // "Download" buttons above the viewer still work.
 
-const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+// PDF.js 4.10.38, self-hosted in assets/vendor/pdfjs (resolved next to this script, so baseurl-safe).
+const PDFJS = new URL('../vendor/pdfjs/', import.meta.url).href;
 
 const host = document.querySelector('[data-cv-viewer]');
 if (host) boot(host);
@@ -21,8 +22,8 @@ async function boot(host) {
 
   let pdf;
   try {
-    const pdfjs = await import(PDFJS + 'pdf.min.mjs');
-    pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
+    const pdfjs = await import(PDFJS + 'pdf.min.js');
+    pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
     pdf = await pdfjs.getDocument({ url, isEvalSupported: false }).promise;
   } catch (err) {
     console.error('CV viewer:', err, err && err.message, err && err.status, url);
