@@ -958,6 +958,43 @@ blockquote {
   backdrop-filter: blur(16px);
 }
 
+/* ---------- CV viewer (PDF.js) ---------- */
+.cv-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 1.25rem; }
+.cv-viewer {
+  margin: 0 0 2rem;
+  padding: clamp(0.5rem, 2vw, 1.25rem);
+  border-radius: var(--radius-l);
+  background: var(--subtle);
+  border: 1px solid var(--stroke);
+}
+.cv-viewer__status {
+  margin: 0;
+  padding: 3rem 1rem;
+  text-align: center !important;
+  color: var(--text-secondary);
+}
+.cv-viewer__pages { display: grid; gap: clamp(0.5rem, 2vw, 1.25rem); }
+.cv-page {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-s);
+  background: #fff; /* paper, also in dark mode */
+  box-shadow: var(--shadow-16);
+  canvas { display: block; width: 100%; height: 100%; }
+}
+.cv-page__links {
+  position: absolute;
+  inset: 0;
+  a {
+    position: absolute;
+    border-radius: 2px;
+    transition: background-color var(--dur-fast);
+    &::after { display: none; }
+    &:hover { background: rgba(79, 70, 229, 0.15); }
+  }
+}
+
 /* ---------- Floating controls ---------- */
 .back-to-top {
   width: 44px;

@@ -7,20 +7,20 @@ permalink: /cv/
 <!-- Drop your PDF in assets/CV/Mohammadreza-Gilak-CV.pdf and it will be
      served at this page (the download link and preview below pick it up). -->
 
+{%- assign cv_pdf = '/assets/CV/Mohammadreza-Gilak-CV.pdf' | relative_url -%}
 <div class="cv-actions">
-  <a class="pub-link" href="{{ '/assets/CV/Mohammadreza-Gilak-CV.pdf' | relative_url }}" download>Download PDF</a>
+  <a class="btn btn--accent" href="{{ cv_pdf }}" download>Download PDF</a>
+  <a class="btn" href="{{ cv_pdf }}" target="_blank" rel="noopener">Open in new tab</a>
 </div>
 
-<div class="cv-embed">
-  <object
-    data="{{ '/assets/CV/Mohammadreza-Gilak-CV.pdf' | relative_url }}"
-    type="application/pdf"
-    width="100%"
-    height="640">
-    <p>Your browser does not show PDFs inline. Use the download link above, or
-    view a summary below.</p>
-  </object>
+<!-- Rendered with PDF.js (assets/js/cv-viewer.js) so it shows on every
+     browser, including phones, instead of triggering a download. -->
+<div class="cv-viewer" data-cv-viewer data-pdf="{{ cv_pdf }}">
+  <p class="cv-viewer__status" data-cv-status>Loading CV…</p>
+  <div class="cv-viewer__pages" data-cv-pages></div>
+  <noscript><p class="cv-viewer__status">The preview needs JavaScript. Use the buttons above to open or download the PDF.</p></noscript>
 </div>
+<script type="module" src="{{ '/assets/js/cv-viewer.js' | relative_url }}"></script>
 
 ---
 
