@@ -1,13 +1,47 @@
 // Netlify Function: netlify/functions/summarize.js
-// CommonJS export for broad Netlify compatibility; uses native fetch (Node 18+)
+// Summarizes a note for the "Generate AI Summary" button on note pages.
+// CommonJS export for broad Netlify compatibility; uses native fetch (Node 18+).
+//
+// Provider = the first API key found in the Netlify environment variables:
+//   OPENCODE_ZEN_API_KEY > GEMINI_API_KEY > GROQ_API_KEY > OPENAI_API_KEY
+// Model per provider can be overridden with OPENCODE_ZEN_MODEL, GEMINI_MODEL,
+// GROQ_MODEL or OPENAI_MODEL.
 
 // Origins allowed to call this function. The static site lives on GitHub Pages
-// (mgilak.ir), the function is hosted on Netlify, and localhost covers dev.
+// (mgilak.ir), the function is hosted on Netlify.
 const ALLOWED_ORIGINS = new Set([
   "https://mgilak.ir",
   "https://www.mgilak.ir",
   "https://mgilak.netlify.app",
 ]);
+
+const MAX_CHARS = 12000;   // note text sent to the model
+// Generous on purpose: "thinking" models (Gemini 2.5+, gpt-oss, …) spend part
+// of this budget on reasoning before writing; a small cap returns nothing.
+const MAX_OUTPUT_TOKENS = 2048;
+
+const SYSTEM_PROMPT = `You summarize technical study notes (control engineering, robotics, electronics, computer science) for readers of a personal website.
+
+Rules:
+- Use only what the note says. Do not add facts, examples or claims that are not in it. If the note is very short or mostly a list of links, say so in one sentence instead of padding.
+- Write in the same language as the note.
+- Output Markdown only, no preamble such as "Here is a summary".
+- Keep math in LaTeX with $...$ for inline and $$...$$ for display; keep symbol names exactly as the note writes them.
+- At most about 180 words.`;
+
+function userPrompt(title, text) {
+  return `Summarize this note${title ? ` titled "${title}"` : ""}.
+
+Format:
+1. One sentence: what the note is about and why it matters.
+2. "**Key ideas**" followed by 3-6 bullets ("- "): the main concepts, definitions, results or equations.
+3. If the note has a practical use, method or example worth remembering, finish with one line starting "**Takeaway:**".
+
+Note:
+"""
+${text}
+"""`;
+}
 
 // Resolve the CORS Allow-Origin based on the request's Origin header so we
 // never return a wildcard "*" (which would let any site burn our AI quota).
@@ -30,241 +64,129 @@ function json(statusCode, body, event) {
   };
 }
 
-exports.handler = async (event, context) => {
-  // Handle CORS preflight
+async function postJSON(url, headers, payload) {
+  const resp = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify(payload),
+  });
+  const data = await resp.json().catch(() => ({}));
+  return { resp, data };
+}
+
+function upstreamError(resp, data) {
+  const e = data && data.error;
+  return (e && (e.message || (typeof e === "string" ? e : null))) || `Upstream error (${resp.status})`;
+}
+
+// OpenAI-compatible chat/completions (OpenCode Zen, Groq, OpenAI).
+async function chatCompletions({ endpoint, key, model, system, user }) {
+  const { resp, data } = await postJSON(endpoint, { Authorization: `Bearer ${key}` }, {
+    model,
+    temperature: 0.3,
+    max_tokens: MAX_OUTPUT_TOKENS,
+    messages: [
+      { role: "system", content: system },
+      { role: "user", content: user },
+    ],
+  });
+  if (!resp.ok) return { status: resp.status, error: upstreamError(resp, data) };
+  const choice = data.choices && data.choices[0];
+  const summary = choice && choice.message && (choice.message.content || "").trim();
+  if (!summary) {
+    return { status: 502, error: `The model returned no text${choice && choice.finish_reason ? ` (finish reason: ${choice.finish_reason})` : ""}.` };
+  }
+  return { summary };
+}
+
+async function gemini({ key, model, system, user }) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const { resp, data } = await postJSON(url, { "x-goog-api-key": key }, {
+    systemInstruction: { parts: [{ text: system }] },
+    contents: [{ role: "user", parts: [{ text: user }] }],
+    generationConfig: { temperature: 0.3, maxOutputTokens: MAX_OUTPUT_TOKENS },
+  });
+  if (!resp.ok) return { status: resp.status, error: upstreamError(resp, data), model };
+  const cand = data.candidates && data.candidates[0];
+  const parts = (cand && cand.content && cand.content.parts) || [];
+  // Skip "thought" parts if the model returns any; keep the answer text.
+  const summary = parts.filter((p) => p.text && !p.thought).map((p) => p.text).join("").trim();
+  if (!summary) {
+    const why = (cand && cand.finishReason) || (data.promptFeedback && data.promptFeedback.blockReason);
+    return { status: 502, error: `Gemini returned no text${why ? ` (${why})` : ""}.`, model };
+  }
+  return { summary, model };
+}
+
+exports.handler = async (event) => {
   if (event.httpMethod === "OPTIONS") {
     return { statusCode: 204, headers: corsHeaders(event), body: "" };
   }
-
   if (event.httpMethod !== "POST") {
-    return json(405, { error: "Method not allowed. Use POST." }, event)
+    return json(405, { error: "Method not allowed. Use POST." }, event);
   }
 
   try {
     const body = JSON.parse(event.body || "{}");
-    const textToSummarize = (body.text || "").toString();
+    const text = (body.text || "").toString().trim();
+    const title = (body.title || "").toString().slice(0, 200);
+    if (!text) return json(400, { error: "No text provided to summarize." }, event);
 
-    if (!textToSummarize.trim()) {
-      return json(400, { error: "No text provided to summarize." }, event)
-    }
+    const inputText = text.length > MAX_CHARS ? text.slice(0, MAX_CHARS) + "\n\n[Note truncated]" : text;
+    const user = userPrompt(title, inputText);
 
-    // Trim to a reasonable size to avoid huge payloads
-    const MAX_CHARS = 8000;
-    const inputText = textToSummarize.length > MAX_CHARS
-      ? textToSummarize.slice(0, MAX_CHARS) + "\n\n[Text truncated for summary]"
-      : textToSummarize;
-
-    // Choose provider based on available keys (Priority: OpenCode Zen > Gemini > Groq > OpenAI)
     const zenKey = process.env.OPENCODE_ZEN_API_KEY;
     const geminiKey = process.env.GEMINI_API_KEY;
     const groqKey = process.env.GROQ_API_KEY;
     const openaiKey = process.env.OPENAI_API_KEY;
 
-    if (!zenKey && !geminiKey && !groqKey && !openaiKey) {
-      return json(500, { error: "No AI provider configured. Set OPENCODE_ZEN_API_KEY, GEMINI_API_KEY, GROQ_API_KEY, or OPENAI_API_KEY." }, event)
-    }
-
-    let provider = zenKey ? "opencode-zen" : (geminiKey ? "gemini" : (groqKey ? "groq" : "openai"));
-    let endpoint, headers, payload;
-
-    // ==================== OPENCODE ZEN PROVIDER ====================
-    // OpenAI-compatible chat/completions. Free models (e.g. mimo-v2.5-free)
-    // and low-cost models (e.g. deepseek-v4-flash) are served here.
-    if (provider === "opencode-zen") {
-      endpoint = "https://opencode.ai/zen/v1/chat/completions";
-      headers = {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${zenKey}`,
-      };
-      payload = {
+    let provider, result;
+    if (zenKey) {
+      provider = "opencode-zen";
+      result = await chatCompletions({
+        endpoint: "https://opencode.ai/zen/v1/chat/completions",
+        key: zenKey,
         model: process.env.OPENCODE_ZEN_MODEL || "mimo-v2.5-free",
-        temperature: 0.3,
-        messages: [
-          {
-            role: "system",
-            content: "You are an expert academic summarizer specializing in technical and educational content. Your summaries are comprehensive yet concise, highlighting the main concepts, key insights, and practical takeaways. Format your response with clear structure using bullet points or short paragraphs.",
-          },
-          {
-            role: "user",
-            content: `Please provide a comprehensive summary of the following educational note. Include:\n\n1. Main topic and purpose\n2. Key concepts explained\n3. Important formulas, definitions, or findings (if any)\n4. Practical applications or takeaways\n\nBe informative and structured, but keep it readable.\n\nContent:\n${inputText}`,
-          },
-        ],
-        max_tokens: 400,
-      };
-
-      const resp = await fetch(endpoint, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(payload),
+        system: SYSTEM_PROMPT, user,
       });
-
-      const data = await resp.json().catch(() => ({}));
-
-      if (!resp.ok) {
-        return json(resp.status, {
-          error: data.error?.message || data.error || `Upstream error (${resp.status})`,
-          provider,
-        }, event)
+    } else if (geminiKey) {
+      provider = "gemini";
+      // "gemini-flash-latest" is Google's alias for the current Flash model, so
+      // the default keeps working when older versions are retired (as
+      // gemini-1.5-flash was). Set GEMINI_MODEL to pin a specific version.
+      const model = process.env.GEMINI_MODEL || "gemini-flash-latest";
+      result = await gemini({ key: geminiKey, model, system: SYSTEM_PROMPT, user });
+      if (result.status === 404 && model !== "gemini-flash-latest") {
+        // a pinned model that no longer exists: fall back to the alias
+        result = await gemini({ key: geminiKey, model: "gemini-flash-latest", system: SYSTEM_PROMPT, user });
       }
-
-      const summary = data.choices?.[0]?.message?.content?.trim();
-      if (!summary) {
-        return json(500, { error: "No summary returned from AI provider.", provider }, event)
-      }
-
-      return json(200, { summary, provider }, event)
-
-    // ==================== GEMINI PROVIDER ====================
-    } else if (provider === "gemini") {
-      const model = process.env.GEMINI_MODEL || "gemini-1.5-flash"; // or "gemini-1.5-pro"
-      
-      // Gemini uses a different endpoint structure
-      endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`;
-      
-      payload = {
-        contents: [
-          {
-            parts: [
-              {
-                text: `You are an expert academic summarizer specializing in technical and educational content. Your summaries are comprehensive yet concise, highlighting the main concepts, key insights, and practical takeaways. Format your response with clear structure using bullet points or short paragraphs.
-
-Please provide a comprehensive summary of the following educational note. Include:
-
-1. Main topic and purpose
-2. Key concepts explained
-3. Important formulas, definitions, or findings (if any)
-4. Practical applications or takeaways
-
-Be informative and structured, but keep it readable.
-
-Content:
-${inputText}`
-              }
-            ]
-          }
-        ],
-        generationConfig: {
-          temperature: 0.3,
-          maxOutputTokens: 400,
-        }
-      };
-
-      const resp = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await resp.json().catch(() => ({}));
-
-      if (!resp.ok) {
-        return json(resp.status, {
-          error: data.error?.message || data.error || `Upstream error (${resp.status})`,
-          provider,
-        }, event)
-      }
-
-      // Extract summary from Gemini response
-      const summary = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-      if (!summary) {
-        return json(500, { error: "No summary returned from Gemini.", provider }, event)
-      }
-
-      return json(200, { summary, provider }, event)
-
-    // ==================== GROQ PROVIDER ====================
-    } else if (provider === "groq") {
-      endpoint = "https://api.groq.com/openai/v1/chat/completions";
-      headers = {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${groqKey}`,
-      };
-      payload = {
+    } else if (groqKey) {
+      provider = "groq";
+      result = await chatCompletions({
+        endpoint: "https://api.groq.com/openai/v1/chat/completions",
+        key: groqKey,
         model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
-        temperature: 0.3,
-        messages: [
-          {
-            role: "system",
-            content: "You are an expert academic summarizer specializing in technical and educational content. Your summaries are comprehensive yet concise, highlighting the main concepts, key insights, and practical takeaways. Format your response with clear structure using bullet points or short paragraphs.",
-          },
-          {
-            role: "user",
-            content: `Please provide a comprehensive summary of the following educational note. Include:\n\n1. Main topic and purpose\n2. Key concepts explained\n3. Important formulas, definitions, or findings (if any)\n4. Practical applications or takeaways\n\nBe informative and structured, but keep it readable.\n\nContent:\n${inputText}`,
-          },
-        ],
-        max_tokens: 400,
-      };
-      
-      const resp = await fetch(endpoint, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(payload),
+        system: SYSTEM_PROMPT, user,
       });
-
-      const data = await resp.json().catch(() => ({}));
-
-      if (!resp.ok) {
-        return json(resp.status, {
-          error: data.error?.message || data.error || `Upstream error (${resp.status})`,
-          provider,
-        }, event)
-      }
-
-      const summary = data.choices?.[0]?.message?.content?.trim();
-      if (!summary) {
-        return json(500, { error: "No summary returned from AI provider.", provider }, event)
-      }
-
-      return json(200, { summary, provider }, event)
-
-    // ==================== OPENAI PROVIDER ====================
-    } else {
-      endpoint = "https://api.openai.com/v1/chat/completions";
-      headers = {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${openaiKey}`,
-      };
-      payload = {
+    } else if (openaiKey) {
+      provider = "openai";
+      result = await chatCompletions({
+        endpoint: "https://api.openai.com/v1/chat/completions",
+        key: openaiKey,
         model: process.env.OPENAI_MODEL || "gpt-4o-mini",
-        temperature: 0.3,
-        messages: [
-          {
-            role: "system",
-            content: "You are an expert academic summarizer specializing in technical and educational content. Your summaries are comprehensive yet concise, highlighting the main concepts, key insights, and practical takeaways. Format your response with clear structure using bullet points or short paragraphs.",
-          },
-          {
-            role: "user",
-            content: `Please provide a comprehensive summary of the following educational note. Include:\n\n1. Main topic and purpose\n2. Key concepts explained\n3. Important formulas, definitions, or findings (if any)\n4. Practical applications or takeaways\n\nBe informative and structured, but keep it readable.\n\nContent:\n${inputText}`,
-          },
-        ],
-        max_tokens: 400,
-      };
-
-      const resp = await fetch(endpoint, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(payload),
+        system: SYSTEM_PROMPT, user,
       });
-
-      const data = await resp.json().catch(() => ({}));
-
-      if (!resp.ok) {
-        return json(resp.status, {
-          error: data.error?.message || data.error || `Upstream error (${resp.status})`,
-          provider,
-        }, event)
-      }
-
-      const summary = data.choices?.[0]?.message?.content?.trim();
-      if (!summary) {
-        return json(500, { error: "No summary returned from AI provider.", provider }, event)
-      }
-
-      return json(200, { summary, provider }, event)
+    } else {
+      return json(500, { error: "No AI provider configured. Set OPENCODE_ZEN_API_KEY, GEMINI_API_KEY, GROQ_API_KEY or OPENAI_API_KEY in Netlify." }, event);
     }
+
+    if (result.error) {
+      console.error("summarize failed", provider, result.status, result.error);
+      return json(result.status || 502, { error: result.error, provider }, event);
+    }
+    return json(200, { summary: result.summary, provider }, event);
   } catch (err) {
-    return json(500, { error: err?.message || "Unknown error" }, event)
+    console.error("summarize crashed", err);
+    return json(500, { error: (err && err.message) || "Unknown error" }, event);
   }
 };

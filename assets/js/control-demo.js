@@ -1,6 +1,7 @@
 /*
   Live quadruped control demo (home page).
   Markup: _includes/control_demo.html  ·  Styles: _sass/control-demo.scss
+  Full explanation: _dev/quadruped-demo.md
 
   A planar (side-view) quadruped, simulated at 500 Hz:
 
@@ -8,18 +9,19 @@
     leg and a duty factor (fraction of the stride a foot is on the ground).
     Walk, trot, pace, bound, transverse gallop and pronk differ only in those
     numbers. Switching gaits blends them over ~0.5 s.
-  - Stance legs: each acts like a spring-loaded inverted pendulum around its
-    foot. Vertical force per leg F = g/(4·duty) + kz·(h0 − z_hip) − dz·ż_hip
-    (weight share plus a height PD, never pulling), and the leg pushes along
-    its axis, so the horizontal force is F·(x_hip − x_foot)/z_hip.
-  - Swing legs: Raibert foot placement. The foot lands at
-        x_hip(touchdown) + v·T_stance/2 + k_v·(v − v_target)
-    The first term is the neutral point (no net speed change over a stance);
-    the second is the feedback that brings the speed back after a push.
-    With the controller off only the neutral term is used, so a push changes
-    the speed for good.
-  - Body pitch is a damped spring driven by the front/hind force imbalance
-    (simplified; it only affects the hip heights).
+  - Body height and pitch are prescribed from the schedule: with n feet down
+    the legs carry n/(4·duty) of the weight, so the vertical acceleration is
+    g·(n/(4·duty) − 1); integrated twice (kept periodic) it gives the bob and,
+    in pronk/bound/gallop, the hops. Pitch likewise from front/hind imbalance.
+  - Horizontal motion is simulated: each planted leg carries g/(4·duty) and
+    pushes along its axis, so it adds g/(4·duty)·(x_hip − x_foot)/z_hip to
+    the forward acceleration (an inverted pendulum about the foot).
+  - Swing feet land at x_hip(touchdown) + neutral point + k_v·(v − v_target)
+    + integral trim (Raibert-style), where the neutral point is the
+    inverted-pendulum version of v·T_stance/2.
+  - Stance servo: the controller may shift weight between planted legs to
+    add k_s·(v_target − v), limited to what those legs' geometry allows.
+  - Controller off: only the neutral point is kept (no feedback at all).
 
   In Node, only the simulator core is exported (used for headless tests).
 */
