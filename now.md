@@ -11,7 +11,7 @@ focus: MPC & whole-body control for a quadruped
 
 _Last updated: December 2026_
 
-- Testing our [quadruped robot](/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project) in [simulation](/notes/Robotics/Quadrupedal Robot/Quadruped Gaits In MuJoCo/) and on [hardware](/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2/)
+- Testing our [quadruped robot](/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project) in [simulation](/notes/Robotics/Quadrupedal Robot/Quadruped Gaits in MuJoCo/) and on hardware, first on a [Unitree Go2](/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2/) and now on [our own robot](/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped/)
 - Working on Cascaded ESO Active Disturbance Rejection control (ADRC)
   on theory and implementation side
 - Teaching Simulation in Control Lab at Sharif University of Technology.

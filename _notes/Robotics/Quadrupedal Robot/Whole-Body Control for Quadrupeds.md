@@ -58,7 +58,7 @@ $$
 
 These are sent to the motors as feedforward torques, together with a joint-level PD term (the same [impedance-style](/notes/Robotics/Single Leg Project/Impedance Control in Robotics) structure we used on the single leg).
 
-Note that the WBC needs to know which feet are actually on the ground. A foot wrongly treated as stanceis told to hold still while it's actually moving. That's one of the reasons [contact detection](/notes/Robotics/Quadrupedal Robot/Contact Detection/Contact Detection) matters so much.
+Note that the WBC needs to know which feet are actually on the ground. A foot wrongly treated as stance is told to hold still while it's actually moving. That's one of the reasons [contact detection](/notes/Robotics/Quadrupedal Robot/Contact Detection/Contact Detection) matters so much.
 
 ## References
 1. D. Kim et al., "Highly dynamic quadruped locomotion via whole-body impulse control and model predictive control," arXiv:1909.06586, 2019.

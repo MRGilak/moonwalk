@@ -249,7 +249,7 @@
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var root = document.documentElement;
 
-    // One colour per top-level notes folder (dark / light variants).
+    // One color per top-level notes folder (dark / light variants).
     var PALETTE = {
       'Control':          ['#7c9bff', '#4f6ff0'],
       'Computer Science': ['#34c3b0', '#0f9488'],
@@ -604,7 +604,7 @@
         var next = isDark() ? 'light' : 'dark';
         root.setAttribute('data-theme', next);
         localStorage.setItem('theme', next);
-        // Recolour in place instead of reloading the page.
+        // Recolor in place instead of reloading the page.
         cy.nodes().forEach(function (n) { n.data('color', colorFor(n.data('cat'))); });
         cy.style(buildStyle());
         document.querySelectorAll('.chip').forEach(function (c) { c.style.setProperty('--c', colorFor(c.dataset.cat)); });

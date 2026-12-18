@@ -220,7 +220,40 @@
     "pronk",
     "Pronk",
     "Pronking",
-    "pronking"
+    "pronking",
+    "goatcounter",
+    "giscus",
+    "Kalman",
+    "thresholding",
+    "sensorless",
+    "multibody",
+    "linearizes",
+    "exteroceptive",
+    "feedforward",
+    "pseudoinverse",
+    "Markovian",
+    "Mechatronics",
+    "Robotica",
+    "ICRA",
+    "IROS",
+    "ASME",
+    "Luca",
+    "Blom",
+    "Menner",
+    "Berntorp",
+    "Zhou",
+    "Cairano",
+    "Nisticò",
+    "Leboutet",
+    "Khorshidi",
+    "Cortesão",
+    "Tournois",
+    "Amanzadeh",
+    "ctest",
+    "outgoers",
+    "dbltap",
+    "dragfree",
+    "eles"
   ],
   "ignorePaths": [
     "_site/**",
@@ -229,5 +262,8 @@
     "node_modules/**",
     "AGENTS.md",
     "graft/**"
+  ],
+  "ignoreRegExpList": [
+    "/\\\\[a-zA-Z]+/g"
   ]
 }

@@ -19,6 +19,6 @@ Our locomotion controller follows the now-standard MPC + WBC structure. A gait s
 - [State Estimation for Quadrupeds](/notes/Robotics/Quadrupedal Robot/State Estimation for Quadrupeds): orientation from the IMU, velocity from leg odometry
 - [Contact Detection](/projects/contact-detection): knowing which feet are *actually* on the ground
 
-**Update (December 2026):** see [First Tests on the Unitree Go2](/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2) for our algorithms running on the real robot.
+**Update (December 2026):** see [First Tests on the Unitree Go2](/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2) for our algorithms running on the real robot, and [First Tests on Our Own Quadruped](/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped) for the robot we built ourselves walking outdoors.
 
 {% include video.html src="/assets/Projects/project-thumbnails/quadrupedal-locomotion.mp4" autoplay=true aspect="1 / 1" %}

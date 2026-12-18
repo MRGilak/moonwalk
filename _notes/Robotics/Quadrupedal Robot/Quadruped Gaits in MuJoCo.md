@@ -46,8 +46,8 @@ Gallop gait
 {% include video.html src="/assets/Projects/quadruped-updates/mujoco-gallop.mp4" autoplay=true aspect="16 / 9" caption="Crawling in MuJoCo" %}
 
 ## Three-legged Gait
-We decided to play around with this one. If any duty facor and phase can be set for a foot, why not make one of the robot's feet stay in the air the whole time? That's how we got the three legged gait.
+We decided to play around with this one. If any duty factor and phase can be set for a foot, why not make one of the robot's feet stay in the air the whole time? That's how we got the three legged gait.
 
 {% include video.html src="/assets/Projects/quadruped-updates/mujoco-three_leg.mp4" autoplay=true aspect="16 / 9" caption="Crawling in MuJoCo" %}
 
-Next step would be to move these from simulation to the real robot. You can see our first hardware tests [here](/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2) to see them in play.
+Next step would be to move these from simulation to the real robot. You can see our first hardware tests [on a Unitree Go2](/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2) and [on our own robot](/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped) to see them in play.

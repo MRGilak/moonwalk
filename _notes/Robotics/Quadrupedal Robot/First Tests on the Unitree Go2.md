@@ -33,3 +33,5 @@ Next, we tried a carpet. The softer surface changes how the feet touch the groun
 {% include video.html src="/assets/Projects/quadruped-updates/go2-walk-front.mp4" autoplay=true aspect="16 / 9" caption="Front view on carpet" %}
 
 There is still a lot to do before the robot can walk without the safety frame, and I'll keep posting updates as we go :)
+
+**Update:** our own quadruped is now walking outdoors without a frame. See [First Tests on Our Own Quadruped](/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped).

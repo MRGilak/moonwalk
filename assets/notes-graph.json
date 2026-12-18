@@ -327,8 +327,13 @@
     },
     {
       "id": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Interacting Multiple Model Contact Estimation/",
-      "title": "Interacting Multiple Model Contact Estimation",
+      "title": "Interacting Multiple Model Contact Detection",
       "path": "_notes\\Robotics\\Quadrupedal Robot\\Contact Detection\\Interacting Multiple Model Contact Estimation.md"
+    },
+    {
+      "id": "/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped/",
+      "title": "First Tests on Our Own Quadruped",
+      "path": "_notes\\Robotics\\Quadrupedal Robot\\First Tests on Our Own Quadruped.md"
     },
     {
       "id": "/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2/",
@@ -888,6 +893,10 @@
     },
     {
       "source": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Contact Detection/",
+      "target": "/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Contact Detection/",
       "target": "/notes/Robotics/Quadrupedal Robot/State Estimation for Quadrupeds/"
     },
     {
@@ -905,6 +914,42 @@
     {
       "source": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Interacting Multiple Model Contact Estimation/",
       "target": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Generalized Momentum Contact Estimation/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Contact Detection/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped/",
+      "target": "/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Gait Scheduling/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Quadruped Gaits in MuJoCo/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped/",
+      "target": "/notes/Robotics/Quadrupedal Robot/State Estimation for Quadrupeds/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Whole-Body Control for Quadrupeds/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped/",
+      "target": "/notes/Robotics/Single Leg Project/Single Leg Project/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2/",
+      "target": "/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped/"
     },
     {
       "source": "/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2/",
@@ -948,15 +993,19 @@
     },
     {
       "source": "/notes/Robotics/Quadrupedal Robot/Quadruped Gaits in MuJoCo/",
+      "target": "/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Quadruped Gaits in MuJoCo/",
       "target": "/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2/"
     },
     {
       "source": "/notes/Robotics/Quadrupedal Robot/Quadruped Gaits in MuJoCo/",
-      "target": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/"
+      "target": "/notes/Robotics/Quadrupedal Robot/Gait Scheduling/"
     },
     {
-      "source": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",
-      "target": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Contact Detection/"
+      "source": "/notes/Robotics/Quadrupedal Robot/Quadruped Gaits in MuJoCo/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/"
     },
     {
       "source": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",
@@ -968,11 +1017,23 @@
     },
     {
       "source": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",
+      "target": "/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",
+      "target": "/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",
       "target": "/notes/Robotics/Quadrupedal Robot/Gait Scheduling/"
     },
     {
       "source": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",
       "target": "/notes/Robotics/Quadrupedal Robot/Model Predictive Control for Quadrupeds/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Quadruped Gaits in MuJoCo/"
     },
     {
       "source": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",

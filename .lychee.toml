@@ -22,3 +22,10 @@ max_concurrency = 10
 timeout = 20
 retry_wait_time = 2
 max_retries = 2
+# Skip absolute links to this site itself (canonical / og:url tags on every
+# page). Internal links are already checked against the built files above;
+# checking the live copy only adds flakiness (rate limiting) and fails for any
+# page that is new in this push, because it isn't deployed yet.
+exclude = [
+  '^https?://(www\.)?mgilak\.ir',
+]

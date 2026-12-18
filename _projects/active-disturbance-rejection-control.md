@@ -18,7 +18,7 @@ home_sections:
 
 This repository contains Python, C++, MATLAB, and Simulink implementation of Active Disturbance Rejection Control with Extended State Observer (ESO), Tracking Differentiator (TD), input delay compensation, control saturation, and support for optional use of the cascaded structure.
 
-I've summarized a comprehensive note on the theoretical background of _actve disturbance rejection controller_ and _tracking differentiators_. You can find it in [here](/docs/theory.md). A brief explanation of the cascaded ESO is given below.
+I've summarized a comprehensive note on the theoretical background of _active disturbance rejection controller_ and _tracking differentiators_. You can find it in [here](https://github.com/MRGilak/Active-Disturbance-Rejection-Controller/blob/main/docs/theory.md). A brief explanation of the cascaded ESO is given below.
 
 __Note__: Important notes for the Python, C++, Matlab, and Simulink implementations are given after the introduction!
 
@@ -80,13 +80,13 @@ ctest --test-dir cpp/adrc/build -C Release --output-on-failure
 ## Simulink
 Discrete controller implementations are available for first and second-order systems in simulink. There is also a continuous-time implementation for second-order systems. Continuous-time first-order systems will be added as well.
 Please pay attention to the following:
-- The model settings in all cases is set to _variable step_ solver. I do encourage using this option, unless there is a specfic system you are working with and you know what you are doing.
+- The model settings in all cases is set to _variable step_ solver. I do encourage using this option, unless there is a specific system you are working with and you know what you are doing.
 - In discrete-time simulations, it is necessary that you change the sample time not only where you pass it to the controller, but also in the two or three (depending on the system order) delay blocks that are present in the observer block. I am looking into a way to circumvent this, but for now, you have to change them manually.
 - I have added support for first-order and second-order _cascaded ADRC_ as well. You can compare their performance against the standard ADRC in the two simulink files.
-- The Simulink files are generated using MATLAB 2025b. If you have an older version and need the files, you can contact me to export them for you. I will add automatic support for older versions as well in the future. You can caontact me via email at _mrgilak02@gmail.com_, but I might not be able to respond quickly due to frequent internet shutdowns in Iran :)
+- The Simulink files are generated using MATLAB 2025b. If you have an older version and need the files, you can contact me to export them for you. I will add automatic support for older versions as well in the future. You can contact me via email at _mrgilak02@gmail.com_, but I might not be able to respond quickly due to frequent internet shutdowns in Iran :)
 
 ## MATLAB
-You can take a look at [this file](/docs/matlab_docs.md) to see how the code works.
+You can take a look at [this file](https://github.com/MRGilak/Active-Disturbance-Rejection-Controller/blob/main/docs/matlab_docs.md) to see how the code works.
 
 **_Note_**: I have tried to use the same names in MATLAB, Python, and C++; however, I still feel it's necessary to add proper documentation for each. This is in the [TODOs](#todos).
 
