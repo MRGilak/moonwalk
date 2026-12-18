@@ -953,6 +953,10 @@
     },
     {
       "source": "/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Gait Scheduling/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2/",
       "target": "/notes/Robotics/Quadrupedal Robot/Quadruped Gaits in MuJoCo/"
     },
     {

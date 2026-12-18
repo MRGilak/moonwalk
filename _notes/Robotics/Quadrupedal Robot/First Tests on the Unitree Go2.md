@@ -7,31 +7,29 @@ tags:
   - "Quadrupedal"
 title: "First Tests on the Unitree Go2"
 date: 2026-12-08
-excerpt: "A progress update on our quadrupedal robot project: our locomotion algorithms running on a real Unitree Go2, on tile and on carpet."
+excerpt: "Our controller running four gaits on a real Unitree Go2: trot, bound, pronk and dance."
 ---
 
-After testing in [simulation](/notes/Robotics/Quadrupedal Robot/Quadruped Gaits in MuJoCo), we took our algorithms to a real robot. This is the next step in the [quadrupedal robot project](/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project): running our own controller on a Unitree Go2 instead of the factory one. The clips below are short excerpts from the test sessions on December 7, 2026.
+After testing our controller in [simulation](/notes/Robotics/Quadrupedal Robot/Quadruped Gaits in MuJoCo), we ran it on a Unitree Go2 as part of the [quadrupedal robot project](/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project). We tested four [gaits](/notes/Robotics/Quadrupedal Robot/Gait Scheduling). The frame around the robot is only there to catch it if something goes wrong.
 
-For these early tests, the robot hangs from a harness on a wheeled frame that rolls along with it. If the controller fails, the frame catches the robot before it hits the floor.
+## Trot
+The diagonal legs move together.
 
-## Walking
-A side view of the robot walking across the lab, with the camera following it.
+{% include video.html src="/assets/Projects/quadruped-updates/go2-trot.mp4" autoplay=true aspect="16 / 9" caption="Trotting on the Go2" %}
 
-{% include video.html src="/assets/Projects/quadruped-updates/go2-walk-tracking.mp4" autoplay=true aspect="16 / 9" caption="Unitree Go2 walking with our controller" %}
+## Bound
+The front legs move as one pair and the rear legs as the other.
 
-{% include video.html src="/assets/Projects/quadruped-updates/go2-walk-side.mp4" autoplay=true aspect="16 / 9" caption="Side view" %}
+{% include video.html src="/assets/Projects/quadruped-updates/go2-bound.mp4" autoplay=true aspect="16 / 9" caption="Bounding on the Go2" %}
 
-A closer look at the legs during steady walking:
+## Pronk
+All four legs leave and touch the ground at the same time.
 
-{% include video.html src="/assets/Projects/quadruped-updates/go2-walk-closeup.mp4" autoplay=true aspect="16 / 9" caption="Close-up of steady walking" %}
+{% include video.html src="/assets/Projects/quadruped-updates/go2-pronk.mp4" autoplay=true aspect="16 / 9" caption="Pronking on the Go2" %}
 
-## Different floors
-Next, we tried a carpet. The softer surface changes how the feet touch the ground, which is a good test of how robust the controller is.
+## Dance
+The robot moves its body around while all four feet are on the ground using [MPC](/notes/Robotics/Quadrupedal Robot/Model Predictive Control for Quadrupeds) and [WBC](/notes/Robotics/Quadrupedal Robot/Whole-Body Control for Quadrupeds).
 
-{% include video.html src="/assets/Projects/quadruped-updates/go2-walk-carpet.mp4" autoplay=true aspect="16 / 9" caption="Walking on carpet" %}
+{% include video.html src="/assets/Projects/quadruped-updates/go2-dance.mp4" autoplay=true aspect="16 / 9" caption="Dancing on the Go2" %}
 
-{% include video.html src="/assets/Projects/quadruped-updates/go2-walk-front.mp4" autoplay=true aspect="16 / 9" caption="Front view on carpet" %}
-
-There is still a lot to do before the robot can walk without the safety frame, and I'll keep posting updates as we go :)
-
-**Update:** our own quadruped is now walking outdoors without a frame. See [First Tests on Our Own Quadruped](/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped).
+We have also tested the controller on the robot we built. You can see those tests in [First Tests on Our Own Quadruped](/notes/Robotics/Quadrupedal Robot/First Tests on Our Own Quadruped).

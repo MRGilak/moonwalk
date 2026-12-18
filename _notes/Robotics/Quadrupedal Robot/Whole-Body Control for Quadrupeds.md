@@ -38,7 +38,7 @@ $$
 $$\mathbf{N}_{j-1}$$ is the null-space projector of the tasks above, and $$(\cdot)^{\dagger}_{\mathbf{M}}$$ is the dynamically consistent pseudoinverse. So a swing foot can never disturb the stance feet, the body position can never fight the body orientation, etc. The result is a commanded acceleration $$\dot{\mathbf{v}}_{\mathrm{cmd}}$$.
 
 ## Step 2: a small QP to fix the forces
-The MPC forces came from the SRB model, so they're not exactly consistent with the full dynamics. A tiny QP finds the smallest correction $$\Delta\mathbf{f}_c$$ to the forces and $$\Delta\mathbf{a}_B$$ to the *base* acceleration that makes everything consistent:
+The MPC forces came from the SRB model in [here](/notes/Robotics/Quadrupedal Robot/Model Predictive Control for Quadrupeds), so they're not exactly consistent with the full dynamics. A tiny QP finds the smallest correction $$\Delta\mathbf{f}_c$$ to the forces and $$\Delta\mathbf{a}_B$$ to the *base* acceleration that makes everything consistent:
 
 $$
 \min_{\Delta\mathbf{f}_c,\,\Delta\mathbf{a}_B}\ \tfrac12\|\Delta\mathbf{f}_c\|^2_{\mathbf{W}_f} + \tfrac12\|\Delta\mathbf{a}_B\|^2_{\mathbf{W}_a}
