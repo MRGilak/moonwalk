@@ -32,17 +32,19 @@ jobs:
         id: pages
         uses: actions/configure-pages@v5
 
-      # Regenerate everything that is derived from the notes, so new notes show
-      # up in the graph, get a social-preview image, and the JS bundles match
-      # their sources, without anyone having to run the scripts by hand.
+      # Regenerate everything that is derived from the notes, so tags and tag
+      # pages stay in sync, new notes show up in the graph, get a social-preview
+      # image, and the JS bundles match their sources — without anyone having to
+      # run the scripts by hand.
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Generate notes graph, note preview images and JS bundles
+      - name: Generate note tags, graph, note preview images and JS bundles
         run: |
           python -m pip install --quiet pillow
+          python bin/autotag_notes.py
           python bin/generate_notes_graph.py
           python bin/generate_note_og.py
           python bin/bundle_js.py

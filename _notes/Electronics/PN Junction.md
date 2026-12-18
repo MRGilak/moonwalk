@@ -7,8 +7,6 @@ date: 2026-03-12
 excerpt: "A PN junction forms when a P-type and an N-type semiconductor are combined. This creates a depletion region with an electric field that resists electron movement."
 ---
 
-#Electronics 
-
 Now let's put a P-type and an N-type semi-conductor next to each other (the P-type part to the _left_ and the N-type to the _right_). 
 ![400](/assets/Electronics/PN junction.jpg)
 Because both the P-type and the N-type semi-conductor have zero net charge, there will be no electric field present. What happens next is called _diffusion_. Basically, because there is a place dense with negative charge, this negative charge tends to spread until the density of charge is equal everywhere. The same happens with the positive charges (the holes). This diffusion process is similar to what we see with cigar smoke in a room (example from Dr. Sharif Bakhtiar's _Electronics 2_ course at Sharif University of Technology). The smoker does not blow intentionally and there is no wind, yet the smoke spreads in the room.

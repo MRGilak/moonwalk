@@ -3,19 +3,18 @@ layout: note
 tags:
   - "Control"
   - "Digital Control Systems"
+  - "Signal Control Systems"
 title: "Introduction to Digital Control"
 date: 2026-03-30
 excerpt: "Digital control systems use digital computers to implement controllers, which requires converting between analog and digital signals. Digital control primarily involves working with discrete signals."
 ---
-
-#Control #SignalControlSystems 
 
 This note is primarily based on chapter 3 of  the book _Digital Control of Dynamic Systems_ by Franklin, Powell, and Workman.
 
 In today's world, most of the controllers are implemented on digital computers. Digital computers work on samples of data. This requires implementing a few additional parts, which we will study with more detail later. The output of the actual plant, which has continuous dynamics, goes through an _Analog to Digital converter_ (_A/D_). Then this value is subtracted from the reference signal and the discrete error signal is formed (if the reference is also continuous, that has to pass through an A/D as well). Then some process is done on this signal in the computer and a discrete output is generated. This signal then goes through a _Digital to Analog converter_ (_D/A_), which is typically a _Zero Order Hold_ (_ZOH_) and is applied to the actual plant.
 Note that although the course is often called _digital control_, we mostly work with _discrete_ signals. This means that we rarely consider the effect of _quantization_, because today's processors have very high resolutions.
 
-# Forward Euler Approximation
+## Forward Euler Approximation
 We know that the definition of derivative is
 
 $$
@@ -34,10 +33,10 @@ $$
 	T = t_{k + 1} - T_{k}, \quad t_k = k T , \quad x(k) = x (t_k) , \quad x(k + 1) = x(t_{k + 1}) , k \ \text{is an integer} .
 $$
 
-Generally, sample rate should be faster than $30$ times the bandwidth of the _closed-loop_ system.
+Generally, sample rate should be faster than $$30$$ times the bandwidth of the _closed-loop_ system.
 
-# Effect of Sampling
-The most important impact of sampling is the delay that is caused by the _ZOH_. The input that is being calculated digitally is held constant between samples and then applied to the system. This creates, on average, a delay of $\frac{T}{2}$. The effect of this delay can be approximated using the _Pade_ formula. This formula approximates the delay as a first order dynamics with the same time constant as the delay. Therefore, here we have
+## Effect of Sampling
+The most important impact of sampling is the delay that is caused by the _ZOH_. The input that is being calculated digitally is held constant between samples and then applied to the system. This creates, on average, a delay of $$\frac{T}{2}$$. The effect of this delay can be approximated using the _Pade_ formula. This formula approximates the delay as a first order dynamics with the same time constant as the delay. Therefore, here we have
 
 $$
 	G (s) = \frac{\frac{2}{T}}{s + \frac{2}{T}} .
@@ -49,7 +48,7 @@ $$
 	\delta_{\phi} = - \frac{\omega T}{2} .
 $$
 
-# PID Control
+## PID Control
 In the continuous-time domain, a _Proportional-Integral-Derivative_ (_PID_) controller has three terms:
 
 $$
@@ -83,7 +82,7 @@ $$
 	u(k) = u(k - 1) + K [ ( 1 + \frac{T}{T_I} + \frac{T_D}{T} ) e(k) - (1 + 2 \frac{T_D}{T} ) e (k - 1) + \frac{T_D}{T} e (k - 2) ] .
 $$
 
-Again, the sampling rate should be at least $30$ times the bandwidth of the closed-loop system for this approximation to be good. Slower sampling generally leads to an increased overshoot compared to the continuous case. 
+Again, the sampling rate should be at least $$30$$ times the bandwidth of the closed-loop system for this approximation to be good. Slower sampling generally leads to an increased overshoot compared to the continuous case. 
 If that high of a sampling frequency is not possible, then we could at least tune the controller gains to get a better result.
 
 You can continue learning about digital control systems [here](/notes/Control/Digital Control Systems/Discrete Systems Analysis/).

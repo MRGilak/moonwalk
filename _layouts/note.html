@@ -10,9 +10,10 @@ layout: default
       {% assign rel = page.path | remove_first: "_notes/" | split: "/" %}
       {% for seg in rel %}
       {%- if forloop.last -%}
-      › <span aria-current="page">{{ page.title }}</span>
+      &nbsp;› <span aria-current="page">{{ page.title }}</span>
       {%- else -%}
-      › <span class="bc-folder">{{ seg }}</span>
+      {%- assign _slug = seg | slugify -%}
+      &nbsp;› <a class="bc-folder" href="{{ '/notes/tag/' | append: _slug | append: '.html' | relative_url }}">{{ seg }}</a>
       {%- endif -%}
       {% endfor %}
     </nav>
@@ -21,9 +22,6 @@ layout: default
     {%- assign _minutes = _words | divided_by: 200 | plus: 1 -%}
     <p class="meta">{{ page.date | date: "%B %d, %Y" }} · {{ _minutes }} min read</p>
     {% include note_meta.html %}
-
-  <!-- Note about AI summary (click to smooth-scroll to summary) -->
-  <div class="ai-summary-note"><a href="#ai-summary-section">AI summary available at the end of the page</a></div>
   </header>
 
   <div class="content" data-toc-source>
@@ -84,15 +82,6 @@ layout: default
   </section>
 
   {% include comments.html %}
-
-  <!-- AI Summary Button -->
-  <div id="ai-summary-section" class="ai-summary-container" style="margin: 2rem 0;">
-    <button id="ai-summary-btn">
-      <span class="btn-icon">✨</span>
-      <span class="btn-text">Generate AI Summary</span>
-    </button>
-    <div id="ai-summary-result"></div>
-  </div>
 </article>
 <aside class="note-toc" aria-label="On this page" data-toc hidden>
   <p class="note-toc__title">On this page</p>
@@ -100,6 +89,4 @@ layout: default
 </aside>
 </div>
 
-<!-- AI Summary interactions (loading handled in default.html) -->
-<script src="{{ '/assets/js/ai-summary.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/local-graph.js' | relative_url }}" defer></script>

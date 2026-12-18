@@ -85,7 +85,7 @@ feed:
 
 # Optional: privacy-friendly visitor counts. Sign up at https://www.goatcounter.com
 # and put your site code here (the "xyz" in xyz.goatcounter.com). Empty = off.
-goatcounter: ""
+goatcounter: "mgilak"
 
 # Optional: comments under notes via giscus (GitHub Discussions).
 # 1. Enable Discussions on the repo  2. install https://github.com/apps/giscus

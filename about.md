@@ -39,12 +39,8 @@ permalink: /about/
 ## Experience
 
 **Teaching and lab work** - Sharif University of Technology  
-*2024 - Present*
-- I've helped with several control courses and labs, including Linear Control, Industrial Control, Optimal Control, and Simulation in Control Lab.
+*2019 - Present*
+- I've helped with several control courses and labs, including Linear Control, Industrial Control, Optimal Control, Linear Algebra, Linear Control lab, and Simulation in Control Lab.
 - Most of my time there has been spent supporting students, preparing material, and learning from the process.
-
-**Robotics work** - Fasta Robotics  
-*2025 - Present*
-- I've been involved in work on a quadruped robot platform, mostly around control, estimation, and contact detection.
 
 ---

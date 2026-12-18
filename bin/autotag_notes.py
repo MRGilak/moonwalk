@@ -4,11 +4,13 @@
 First-pass tagging from structure:
   * top-level discipline folder (e.g. Control, Robotics)
   * every intermediate folder on the path (e.g. Adaptive Control, MFAC)
+  * existing front matter tags (so tags added by the converter survive)
   * leading hashtag lines already in the content (#Control #SignalControlSystems)
 
-Writes a `tags:` list into each note's front matter (idempotent: existing
-`tags:` blocks are replaced) and regenerates notes/tag/<slug>.md — a page per
-tag — so Jekyll publishes /notes/tag/<slug>/.
+Writes a `tags:` list into each note's front matter, removes the leading
+hashtag lines from the body (they are rendered as tag chips instead), and
+regenerates notes/tag/<slug>.md — a page per tag — so Jekyll publishes
+/notes/tag/<slug>/.
 
 NOTE: pages are used (not a `tags` collection) because Jekyll 4.2.2 overflows
 the stack when a collection-doc page iterates the `site.notes` collection.
@@ -27,8 +29,9 @@ NOTES_DIR = ROOT / "_notes"
 TAG_PAGES_DIR = ROOT / "notes" / "tag"
 SKIP = {"Home.md"}
 
-HASHTAG_RE = re.compile(r"#([A-Za-z0-9][A-Za-z0-9_]*)")
-CAMEL_RE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
+HASHTAG_RE = re.compile(r"#([A-Za-z0-9][A-Za-z0-9_/-]*)")
+HASHTAG_TOKEN_RE = re.compile(r"#[A-Za-z0-9][A-Za-z0-9_/-]*")
+CAMEL_RE = re.compile(r"(?<=[a-z0-9])(?=[A-Z][a-z])|(?<=[A-Z])(?=[A-Z][a-z])")
 
 LAYOUT = """---
 layout: notetag
@@ -47,55 +50,124 @@ def slugify(name):
 
 def tidy(name):
     spaced = CAMEL_RE.sub(" ", name)
+    spaced = re.sub(r"[_/-]+", " ", spaced)
     return " ".join(part for part in spaced.split())
+
+
+def tag_key(name):
+    return re.sub(r"[^a-z0-9]+", " ", name.lower()).strip()
+
+
+def dedupe_tags(tags):
+    seen = set()
+    out = []
+    for tag in tags:
+        key = tag_key(tag)
+        if key and key not in seen:
+            seen.add(key)
+            out.append(tag)
+    return out
+
+
+def is_hashtag_line(line):
+    stripped = line.strip()
+    if not stripped or not stripped.startswith("#"):
+        return False
+    return all(HASHTAG_TOKEN_RE.fullmatch(tok) for tok in stripped.split())
+
+
+def split_front_matter(raw):
+    lines = raw.split("\n")
+    if lines and lines[0].strip() == "---":
+        for i in range(1, len(lines)):
+            if lines[i].strip() == "---":
+                return lines[: i + 1], lines[i + 1 :]
+    return [], lines
+
+
+def existing_tags(raw):
+    fm_lines, _ = split_front_matter(raw)
+    if not fm_lines:
+        return []
+    tags = []
+    in_tags = False
+    for line in fm_lines[1:-1]:
+        if re.match(r"^tags:\s*$", line):
+            in_tags = True
+            continue
+        if in_tags:
+            m = re.match(r'^\s*-\s+["\']?(.*?)["\']?\s*$', line)
+            if m:
+                tags.append(m.group(1))
+            else:
+                in_tags = False
+    return tags
 
 
 def lead_hashtags(text):
     tags = []
-    for line in text.splitlines()[:6]:
-        if not line.startswith("#"):
-            if not line.strip():
-                continue
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        if not is_hashtag_line(line):
             break
         for token in HASHTAG_RE.findall(line):
             tags.append(tidy(token))
     return tags
 
 
-def collect_tags(rel_path, text):
+def collect_tags(rel_path, raw):
     parts = rel_path.with_suffix("").parts
     tags = [parts[0]]  # discipline folder
     tags.extend(parts[1:-1])  # intermediate folders
-    tags.extend(lead_hashtags(text))
-    seen = set()
-    out = []
-    for tag in tags:
-        key = tag.lower()
-        if key not in seen and tag.strip():
-            seen.add(key)
-            out.append(tag)
-    return out
+    tags.extend(existing_tags(raw))
+    _, body_lines = split_front_matter(raw)
+    tags.extend(lead_hashtags("\n".join(body_lines)))
+    return dedupe_tags(tags)
 
 
-def inject_front_matter(raw, tags):
-    lines = raw.split("\n")
+def replace_front_matter_tags(fm_lines, tags):
+    lines = list(fm_lines)
     start = None
     for i, line in enumerate(lines[:15]):
         if line.rstrip() == "layout: note":
             start = i + 1
             break
     if start is None:
-        return raw
-    body = "\n".join(f'  - "{t}"' for t in tags)
-    block = "tags:\n" + body
-    out = lines[:start]
+        return lines
+
     j = start
     if j < len(lines) and lines[j].startswith("tags:"):
         j += 1
         while j < len(lines) and lines[j].startswith("  - "):
             j += 1
-    out.append(block)
-    return "\n".join(out) + "\n" + "\n".join(lines[j:])
+    block = []
+    if tags:
+        block.append("tags:")
+        block.extend(f'  - "{tag}"' for tag in tags)
+    return lines[:start] + block + lines[j:]
+
+
+def update_note(raw, tags):
+    fm_lines, body_lines = split_front_matter(raw)
+    if not fm_lines:
+        return raw
+    fm_lines = replace_front_matter_tags(fm_lines, tags)
+
+    idx = 0
+    while idx < len(body_lines):
+        stripped = body_lines[idx].strip()
+        if not stripped or is_hashtag_line(body_lines[idx]):
+            idx += 1
+            continue
+        break
+    rest = body_lines[idx:]
+
+    body = ["", *rest] if rest else [""]
+    updated = "\n".join(fm_lines + body)
+    if raw.endswith("\n") and not updated.endswith("\n"):
+        updated += "\n"
+    return updated
 
 
 def main():
@@ -116,7 +188,7 @@ def main():
         for tag in tags:
             tag_counts[tag] = tag_counts.get(tag, 0) + 1
         if not args.dry_run:
-            path.write_text(inject_front_matter(text, tags), encoding="utf-8")
+            path.write_text(update_note(text, tags), encoding="utf-8")
         changed += 1
 
     if not args.dry_run:

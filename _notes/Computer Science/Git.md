@@ -7,11 +7,9 @@ date: 2026-04-10
 excerpt: "#computer-science"
 ---
 
-#computer-science 
-
 Git is a _version control_ program. Its intended use is to keep a track of the history of a project. Although it is often associated with [GitHub](https://www.github.com) or [GitLab](https://www.gitlab.com), it can actually be used offline as well to manage any project. Note that the project doesn't even have to be a programming project per se; it can be used for any project in general.
 In this note, I am going to explain the basics of git and how to use it.
-# Set Up Git
+## Set Up Git
 As I said before, git is used to keep track of changes in a project. All of this information is stored in a `.git` folder in the project's path (The dot is used because folders starting with `.` are hidden on Linux OS).
 To start using git, you have to install it first. On Linux, you can install git with
 
@@ -65,7 +63,7 @@ _Note_: You can always check the history of changes with
 git log
 ```
 
-# Git Remote
+## Git Remote
 As I stated at the beginning, git is usually used in pair with [GitHub](https://www.github.com) or [GitLab](https://www.gitlab.com). These are websites that not only store the changes, so you can work on multiple devices, but also enable multiple people to work together on a single project. Basically, one project is defined and everyone works on the same project and can make changes and commit.
 _Side Note_: Funny story, git is actually developed by _Linus Torvalds_, the guy who created Linux. Apparently, as the project grew bigger and bigger, he got frustrated and decided to dedicate some time to create git to organize his project :)
 Git remote refers to using a remote server for the purpose of storing or sharing the project. The fundamental commands related to this topic are `remote`, `push`, `pull` and `clone`.
@@ -97,7 +95,7 @@ git remote add origin remote_address
 ```
 
 where `remote_address` is the address of the github repository and `origin` is just a name you assign to this remote (so for example, if you ever have two remotes you can use `git push origin` to indicate this is the one you intend. Using the name `origin` is a convention).
-# Git Branches
+## Git Branches
 Another very useful feature of git is that you can have different branches. As you can imagine, this helps a lot to keep a big project organized, especially if several people are working on the same project.
 Using branches is very easy. You can view the branches of a project with
 

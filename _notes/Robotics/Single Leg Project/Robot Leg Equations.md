@@ -3,12 +3,11 @@ layout: note
 tags:
   - "Robotics"
   - "Single Leg Project"
+  - "Modeling"
 title: "Robot Leg Equations"
 date: 2026-03-01
 excerpt: "#Robotics #Single_Leg_Project #Modeling"
 ---
-
-#Robotics #Single_Leg_Project #Modeling 
 
 The main equations governing the motion of the leg are:
 - The _Newton_ Equation:
@@ -17,21 +16,21 @@ The main equations governing the motion of the leg are:
 	m (\ddot{c} + g) = \sum_i f_i
 	$$
 
-	where $m$ is the total mass of the robot, $c$ is the position of its center of mass (CoM), and $f_i$ are the forces acting on the leg.
+	where $$m$$ is the total mass of the robot, $$c$$ is the position of its center of mass (CoM), and $$f_i$$ are the forces acting on the leg.
 - The _Euler_ Equation:
 
 	$$
 	\dot{L} = \sum_i (p_i - c) \times f_i
 	$$
 
-	where $L$ is the angular momentum of the whole robot with respect to its CoM and is defined as:
+	where $$L$$ is the angular momentum of the whole robot with respect to its CoM and is defined as:
 
 	$$
 	L = \sum_k (x_k - c) \times m_k \dot{x}_k + I_k \omega_k
 	$$
 
 There are two phases in moving the leg:
-- _Flight Phase_:  When a legged robot is not in contact with its environment, not experiencing any contact forces, $f_i$, the Newton equation simplifies to
+- _Flight Phase_:  When a legged robot is not in contact with its environment, not experiencing any contact forces, $$f_i$$, the Newton equation simplifies to
 
 	$$
 	\ddot{c} = - g
@@ -46,15 +45,15 @@ There are two phases in moving the leg:
 	There is absolutely no possibility to control the CoM to move in any different way. However, the robot is still able to generate and control both joint motions.
 - _Stance Phase_: In case the forces applied by the environment on the robot are due to contacts with a flat ground, one can show that the center of pressure (CoP) is bound to lie in the convex hull of the contact points
 
-# Contact Models
+## Contact Models
 There are several ways to model how a legged robot contacts the ground.
-- _Coulomb Friction_: When a contact point, $p_i$, is sliding on its contact surface, the corresponding tangential contact force, $f_i^{x,y}$ , is proportional to the normal  force, $f_i^z$, in a direction opposite to the sliding motion:
+- _Coulomb Friction_: When a contact point, $$p_i$$, is sliding on its contact surface, the corresponding tangential contact force, $$f_i^{x,y}$$ , is proportional to the normal  force, $$f_i^z$$, in a direction opposite to the sliding motion:
 
 	$$
 	f_i^{x,y} = -\mu_0 f_i^z \frac{\dot{p}_i^{x,y}}{\parallel \dot{p}_i^{x,y} \parallel} \ ,\ if\ \dot{p}_i^{x,y} \neq 0
 	$$
 
-	with $\mu_0$ as the friction constant.
+	with $$\mu_0$$ as the friction constant.
 	When the contact point is sticking and not sliding, the norm of the tangential force is simply bounded, with the same friction coefficient:
 
 	$$
@@ -68,7 +67,7 @@ There are several ways to model how a legged robot contacts the ground.
 	f_i^z = - K_i p_i^z - \Lambda_i \dot{p}_i^z \ ,\ if\ \dot{p}_i^z \neq 0
 	$$
 
-	where $K_i$ $and $\Lambda_i$ are _stiffness_ and _damping_ coefficients, respectively.
+	where $$K_i$$ and $$\Lambda_i$$ are _stiffness_ and _damping_ coefficients, respectively.
 	When there is no contact, there is no contact force:
 
 	$$
@@ -79,10 +78,12 @@ There are several ways to model how a legged robot contacts the ground.
 
 	$$
 	f_i^z \geq 0 \ ,\ if\ \dot{p}_i^z = 0
-	$$  or there is no contact and no contact force: 
+	$$
+
+	or there is no contact and no contact force:
 
 	$$
-	 f-i^z = 0 \ ,\ if\ \dot{p}_i^z > 0
+	 f_i^z = 0 \ ,\ if\ \dot{p}_i^z > 0
 	$$
 
 	The rigid model can be summarized in the following way:

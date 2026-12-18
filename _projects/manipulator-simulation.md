@@ -14,7 +14,7 @@ home_sections:
 
 ---
 
-# manipulator
+## manipulator
 
 This repo is my object-oriented MATLAB toolbox for simulating a serial manipulator, including kinematics, dynamics, and a few controllers. A 6-DoF robot is used as the running example, but the classes are written to be reusable.
 
@@ -38,7 +38,7 @@ The following shows the manipulator in action in different cases.
 
 - Length is in **mm**.
 - Time is in **s**.
-- Default gravity is $g_0 = 9810 mm/s^2$ in [Manipulator](https://github.com/MRGilak/manipulator/blob/main/Manipulator.m).
+- Default gravity is $$g_0 = 9810 mm/s^2$$ in [Manipulator](https://github.com/MRGilak/manipulator/blob/main/Manipulator.m).
 
 This is a consistent mm–s system. If you set link masses in kg (as in the examples), the implied force unit becomes kg·mm/s^2, i.e. _milli-Newtons_. That’s why you’ll see things like `F_des = 2000` being treated as 2N. Same story for torques (they end up in a scaled mm-based unit).
 
@@ -46,7 +46,7 @@ If you change units, change them everywhere.
 
 ---
 
-# Theoretical background
+## Theoretical background
 
 ## Kinematics (DH)
 
@@ -61,7 +61,7 @@ $$
     \end{bmatrix},
 $$
 
-where $R_1^0$ is a rotation matrix and $d_1^0$ is a translation vector.
+where $$R_1^0$$ is a rotation matrix and $$d_1^0$$ is a translation vector.
 
 For the 6DoF robot that's being used in the codes, the DH frames are shown here:
 
@@ -86,13 +86,13 @@ $$
 \begin{bmatrix} v \\ \omega \end{bmatrix} = J(q)\,\dot q,
 $$
 
-where $J\in\mathbb{R}^{6\times n}$.
+where $$J\in\mathbb{R}^{6\times n}$$.
 
 In the code:
 
-- `jacobianOmega(frameIdx)` returns $J_\omega$.
-- `jacobianLinear(frameIdx)` returns $J_v$.
-- `jacobian(frameIdx)` returns $J = \begin{bmatrix}J_v \\ J_\omega\end{bmatrix}$.
+- `jacobianOmega(frameIdx)` returns $$J_\omega$$.
+- `jacobianLinear(frameIdx)` returns $$J_v$$.
+- `jacobian(frameIdx)` returns $$J = \begin{bmatrix}J_v \\ J_\omega\end{bmatrix}$$.
 
 ### COM Jacobians
 
@@ -107,7 +107,7 @@ I & S(r_{CD}) \\
 \end{bmatrix} J_D,
 $$
 
-where $S(\cdot)$ is the skew-symmetric matrix and $r_{CD}$ is the COM offset.
+where $$S(\cdot)$$ is the skew-symmetric matrix and $$r_{CD}$$ is the COM offset.
 
 In the code:
 
@@ -125,22 +125,22 @@ $$
 
 In the code:
 
-- `massMatrix()` builds $M$.
-- `coriolisMatrix()` builds the stacked $S$.
-- `gravityVector()` builds $g$.
-- `inertiaMatrix()` returns $D(q)$.
-- `coriolisCentrifugalMatrix(dt)` returns $C(q,\dot q)$ (numerical $\dot J$).
-- `gravityTorque()` returns $G(q)$.
+- `massMatrix()` builds $$M$$.
+- `coriolisMatrix()` builds the stacked $$S$$.
+- `gravityVector()` builds $$g$$.
+- `inertiaMatrix()` returns $$D(q)$$.
+- `coriolisCentrifugalMatrix(dt)` returns $$C(q,\dot q)$$ (numerical $$\dot J$$).
+- `gravityTorque()` returns $$G(q)$$.
 
 ## Constrained dynamics (environment constraints)
 
-For constrained simulation, the environment provides an _environment Jacobian_ $J_e$ that constrains the end-effector:
+For constrained simulation, the environment provides an _environment Jacobian_ $$J_e$$ that constrains the end-effector:
 
 $$
 J_e\,\begin{bmatrix}v\\\omega\end{bmatrix} = 0.
 $$
 
-Since $\begin{bmatrix}v\\\omega\end{bmatrix} = J\dot q$, the velocity constraint is
+Since $$\begin{bmatrix}v\\\omega\end{bmatrix} = J\dot q$$, the velocity constraint is
 
 $$
 J_e\,J\dot q = 0.
@@ -152,7 +152,7 @@ $$
 J_e\,J\ddot q + (\dot J_e\,J + J_e\,\dot J)\dot q = 0.
 $$
 
-The constrained equations of motion are solved via an augmented system with $\lambda$:
+The constrained equations of motion are solved via an augmented system with $$\lambda$$:
 
 $$
 \begin{align}
@@ -175,8 +175,8 @@ $$
 In the code:
 
 - `setEnvironmentJacobian(J_e)` sets the constraint.
-- `environmentJacobianDot(dt)` computes $\dot J_e$ numerically.
-- `constrainedDynamics(tau, dt)` returns $(\ddot q, \lambda, F)$.
+- `environmentJacobianDot(dt)` computes $$\dot J_e$$ numerically.
+- `constrainedDynamics(tau, dt)` returns $$(\ddot q, \lambda, F)$$.
 
 The reported contact force is computed as
 
@@ -186,7 +186,7 @@ $$
 
 ---
 
-# Controllers
+## Controllers
 
 All controllers are in the `Controller` class and are selected via `controller.type`.
 
@@ -256,7 +256,7 @@ $$
 	\tau = D(q)\ddot q_d + C(q,\dot q)\dot q_d + G(q) + J(q)^T F_d - K(\dot q - \dot q_d).
 $$
 
-- $F_d\in\mathbb{R}^{6\times1}$ is a desired end-effector force 
+- $$F_d\in\mathbb{R}^{6\times1}$$ is a desired end-effector force 
 
 ## Actuator saturation
 
@@ -264,7 +264,7 @@ $$
 
 ---
 
-# Code guide
+## Code guide
 
 Below is a description of the codes.
 
@@ -372,7 +372,7 @@ The UI is mode-based. The main modes you’ll run into are:
 
 - `manual`: sliders for joint positions.
 - `velocity`: sliders for joint velocities.
-- `dynamic`: integrates $\ddot{q}$ using the standard dynamics.
+- `dynamic`: integrates $$\ddot{q}$$ using the standard dynamics.
 - `task-space`: dynamic integration plus `updateDesiredFromTrajectory()`.
 - `constrained`: uses `Manipulator.constrainedDynamics()` instead of unconstrained dynamics.
 
@@ -384,7 +384,7 @@ The UI is mode-based. The main modes you’ll run into are:
 
 ---
 
-# Example scripts
+## Example scripts
 
 ## [main.m](https://github.com/MRGilak/manipulator/blob/main/main.m)
 
@@ -402,15 +402,15 @@ Task-space circle tracking. The key parts are:
 
 Constrained circle on the “floor” with force regulation. It demonstrates:
 
-- Initializing the robot on the constraint manifold (solve IK at $t=0$).
-- Setting an environment Jacobian (e.g., constrain end-effector $v_z$).
+- Initializing the robot on the constraint manifold (solve IK at $$t=0$$).
+- Setting an environment Jacobian (e.g., constrain end-effector $$v_z$$).
 - Running constrained dynamics + force-motion control.
 
 ---
 
-# Notes (practical)
+## Notes (practical)
 
-- If you constrain motion, initialize on the constraint. Otherwise the solver will produce very large multipliers $\lambda$ to _fight_ the initial constraint violation.
+- If you constrain motion, initialize on the constraint. Otherwise the solver will produce very large multipliers $$\lambda$$ to _fight_ the initial constraint violation.
 - `Manipulator.ik()` uses `logm()` for orientation error. For a 180° rotation you may get a MATLAB warning about the principal logarithm. It’s usually harmless if the IK converges.
 - The augmented constrained matrix can become ill-conditioned near singular Jacobians. If you hit that, the first fix is almost always better initialization + less aggressive gains.
 

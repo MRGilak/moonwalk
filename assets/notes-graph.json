@@ -321,9 +321,54 @@
       "path": "_notes\\Robotics\\Quadrupedal Robot\\Contact Detection\\Contact Detection.md"
     },
     {
+      "id": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Generalized Momentum Contact Estimation/",
+      "title": "Generalized Momentum Contact Estimation",
+      "path": "_notes\\Robotics\\Quadrupedal Robot\\Contact Detection\\Generalized Momentum Contact Estimation.md"
+    },
+    {
+      "id": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Interacting Multiple Model Contact Estimation/",
+      "title": "Interacting Multiple Model Contact Estimation",
+      "path": "_notes\\Robotics\\Quadrupedal Robot\\Contact Detection\\Interacting Multiple Model Contact Estimation.md"
+    },
+    {
+      "id": "/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2/",
+      "title": "First Tests on the Unitree Go2",
+      "path": "_notes\\Robotics\\Quadrupedal Robot\\First Tests on the Unitree Go2.md"
+    },
+    {
+      "id": "/notes/Robotics/Quadrupedal Robot/Gait Scheduling/",
+      "title": "Gait Scheduling",
+      "path": "_notes\\Robotics\\Quadrupedal Robot\\Gait Scheduling.md"
+    },
+    {
+      "id": "/notes/Robotics/Quadrupedal Robot/Model Predictive Control for Quadrupeds/",
+      "title": "Model Predictive Control for Quadrupeds",
+      "path": "_notes\\Robotics\\Quadrupedal Robot\\Model Predictive Control for Quadrupeds.md"
+    },
+    {
+      "id": "/notes/Robotics/Quadrupedal Robot/Quadruped Gaits in MuJoCo/",
+      "title": "Quadruped Gaits in MuJoCo",
+      "path": "_notes\\Robotics\\Quadrupedal Robot\\Quadruped Gaits in MuJoCo.md"
+    },
+    {
       "id": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",
       "title": "Quadrupedal Robot Project",
       "path": "_notes\\Robotics\\Quadrupedal Robot\\Quadrupedal Robot Project.md"
+    },
+    {
+      "id": "/notes/Robotics/Quadrupedal Robot/State Estimation for Quadrupeds/",
+      "title": "State Estimation for Quadrupeds",
+      "path": "_notes\\Robotics\\Quadrupedal Robot\\State Estimation for Quadrupeds.md"
+    },
+    {
+      "id": "/notes/Robotics/Quadrupedal Robot/System Identification for Quadrupeds/",
+      "title": "System Identification for Quadrupeds",
+      "path": "_notes\\Robotics\\Quadrupedal Robot\\System Identification for Quadrupeds.md"
+    },
+    {
+      "id": "/notes/Robotics/Quadrupedal Robot/Whole-Body Control for Quadrupeds/",
+      "title": "Whole-Body Control for Quadrupeds",
+      "path": "_notes\\Robotics\\Quadrupedal Robot\\Whole-Body Control for Quadrupeds.md"
     },
     {
       "id": "/notes/Robotics/Robotics/",
@@ -738,6 +783,10 @@
       "target": "/notes/Electronics/Characteristics of a Transistor/"
     },
     {
+      "source": "/notes/Electronics/Characteristics of a Transistor/",
+      "target": "/notes/Electronics/Four-Element Model of a Transistor/"
+    },
+    {
       "source": "/notes/Electronics/Common Base Structure/",
       "target": "/notes/Electronics/Multi-Stage AC-Coupled Amplifiers/"
     },
@@ -786,6 +835,10 @@
       "target": "/notes/Electronics/Basics of Electronics/"
     },
     {
+      "source": "/notes/Electronics/Multi-Stage AC-Coupled Amplifiers/",
+      "target": "/notes/Electronics/Common Base Structure/"
+    },
+    {
       "source": "/notes/Electronics/PN Junction/",
       "target": "/notes/Electronics/Biased PN Junction/"
     },
@@ -827,11 +880,111 @@
     },
     {
       "source": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Contact Detection/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Generalized Momentum Contact Estimation/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Contact Detection/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Interacting Multiple Model Contact Estimation/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Contact Detection/",
+      "target": "/notes/Robotics/Quadrupedal Robot/State Estimation for Quadrupeds/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Contact Detection/",
       "target": "/notes/Robotics/Single Leg Project/Single Leg Project/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Generalized Momentum Contact Estimation/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Contact Detection/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Generalized Momentum Contact Estimation/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Interacting Multiple Model Contact Estimation/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Interacting Multiple Model Contact Estimation/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Generalized Momentum Contact Estimation/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Quadruped Gaits in MuJoCo/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Gait Scheduling/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Contact Detection/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Gait Scheduling/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Model Predictive Control for Quadrupeds/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Gait Scheduling/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Quadruped Gaits in MuJoCo/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Gait Scheduling/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Model Predictive Control for Quadrupeds/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Gait Scheduling/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Model Predictive Control for Quadrupeds/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Model Predictive Control for Quadrupeds/",
+      "target": "/notes/Robotics/Quadrupedal Robot/State Estimation for Quadrupeds/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Model Predictive Control for Quadrupeds/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Whole-Body Control for Quadrupeds/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Quadruped Gaits in MuJoCo/",
+      "target": "/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Quadruped Gaits in MuJoCo/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/"
     },
     {
       "source": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",
       "target": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Contact Detection/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Generalized Momentum Contact Estimation/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Interacting Multiple Model Contact Estimation/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Gait Scheduling/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Model Predictive Control for Quadrupeds/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",
+      "target": "/notes/Robotics/Quadrupedal Robot/State Estimation for Quadrupeds/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",
+      "target": "/notes/Robotics/Quadrupedal Robot/System Identification for Quadrupeds/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Whole-Body Control for Quadrupeds/"
     },
     {
       "source": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",
@@ -840,6 +993,54 @@
     {
       "source": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/",
       "target": "/notes/Robotics/Single Leg Project/Single Leg Robot Controller Real-world Implementation/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/State Estimation for Quadrupeds/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Contact Detection/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/State Estimation for Quadrupeds/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Model Predictive Control for Quadrupeds/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/State Estimation for Quadrupeds/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/State Estimation for Quadrupeds/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Whole-Body Control for Quadrupeds/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/System Identification for Quadrupeds/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Generalized Momentum Contact Estimation/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/System Identification for Quadrupeds/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Model Predictive Control for Quadrupeds/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/System Identification for Quadrupeds/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/System Identification for Quadrupeds/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Whole-Body Control for Quadrupeds/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Whole-Body Control for Quadrupeds/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Contact Detection/Contact Detection/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Whole-Body Control for Quadrupeds/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Model Predictive Control for Quadrupeds/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Whole-Body Control for Quadrupeds/",
+      "target": "/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project/"
+    },
+    {
+      "source": "/notes/Robotics/Quadrupedal Robot/Whole-Body Control for Quadrupeds/",
+      "target": "/notes/Robotics/Single Leg Project/Impedance Control in Robotics/"
     },
     {
       "source": "/notes/Robotics/Robotics/",

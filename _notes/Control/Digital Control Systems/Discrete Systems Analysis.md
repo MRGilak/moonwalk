@@ -3,12 +3,11 @@ layout: note
 tags:
   - "Control"
   - "Digital Control Systems"
+  - "Signal Control Systems"
 title: "Discrete Systems Analysis"
 date: 2026-03-30
 excerpt: "Discrete systems analysis involves tools for designing digital controllers. Difference equations model discrete-time systems, describing the relationship between past and current inputs and outputs."
 ---
-
-#Control #SignalControlSystems 
 
 This note is primarily based on chapter 4 of  the book _Digital Control of Dynamic Systems_ by Franklin, Powell, and Workman.
 
@@ -18,7 +17,7 @@ $$
 	u_k = f (e_0, \cdots, e_k, u_0, \cdots, u{k - 1}) .
 $$
 
-For now, instead of this general case, let's assume the case where the function $f$ is linear in its inputs and we use only a finite number of past $e$ 's and $u$ 's:
+For now, instead of this general case, let's assume the case where the function $$f$$ is linear in its inputs and we use only a finite number of past $$e$$ 's and $$u$$ 's:
 
 $$
 	u_k = - a_1 u_{k - 1} - a_2 u_{k - 2} - \cdots - a_n u_{k - n} + b_0 e_k + b_1 e_{k - 1} + \cdots + b_m e_{k - m} .
@@ -46,14 +45,14 @@ $$
 
 This gives the name _difference equations_, but this form is rarely used in practice.
 
-# Solving Difference Equations
+## Solving Difference Equations
 Let's say we have a (linear) difference equation and we want to find its solutions. As an example, we consider
 
 $$
 	u_k = u_{k - 1} + u_{k - 2} .
 $$
 
-We guess the general form of the solution as $u(k) = A z^k$, much like we guess an answer $e^{st}$ for the continuous case. We substitute it in the original equation to get
+We guess the general form of the solution as $$u(k) = A z^k$$, much like we guess an answer $$e^{st}$$ for the continuous case. We substitute it in the original equation to get
 
 $$
 	A z^k = A z^{k - 1} + A z^{k - 2} .
@@ -65,10 +64,10 @@ $$
 	1 = z^{-1} + z^{-2} \Rightarrow z^2 = z + 1 \Rightarrow z_{1, 2} = \frac{1}{2} \pm \frac{\sqrt{5}}{2} .
 $$
 
-Given two initial conditions, we can find $A_1$ and $A_2$ in $u(k) = A_1 z_1^k + A_2 z_2^k $. The equation we got by substituting $u (k) = z^k$ ($z^2 - z - 1 = 0$) is called the _characteristic equation_ of the difference equation. If _any_ solution of the characteristic equation is outside the unit circle, the corresponding difference equation is _unstable_ in the sense that its solution can grow without bound for some finite initial value.
+Given two initial conditions, we can find $$A_1$$ and $$A_2$$ in $$u(k) = A_1 z_1^k + A_2 z_2^k $$. The equation we got by substituting $$u (k) = z^k$$ ($$z^2 - z - 1 = 0$$) is called the _characteristic equation_ of the difference equation. If _any_ solution of the characteristic equation is outside the unit circle, the corresponding difference equation is _unstable_ in the sense that its solution can grow without bound for some finite initial value.
 
-# z-Transform
-If a signal has discrete values $e_0 , e_1 , e_2 , \cdots$, its _z-transform_ is defined as the function
+## z-Transform
+If a signal has discrete values $$e_0 , e_1 , e_2 , \cdots$$, its _z-transform_ is defined as the function
 
 $$
 	E(z) = \mathcal{Z} \{ e(k) \} = \sum_{k = - \infty}^{\infty} e_k z^{-k} .
@@ -87,7 +86,7 @@ $$
 	U(z) = \sum_{k = - \infty}^{\infty} u_k z^{-k} .
 $$
 
-Now let's substitute $u_k$ from the original difference equation to get
+Now let's substitute $$u_k$$ from the original difference equation to get
 
 $$
 	\sum_{k = - \infty}^{\infty} u_k z^{-k} = 
@@ -95,7 +94,7 @@ $$
 	\frac{T}{2} \left( \sum_{k = - \infty}^{\infty} e_k z^{-k} + \sum_{k = - \infty}^{\infty} e_{k - 1} z^{-k} \right) .
 $$
 
-In the first summation on the right, we use $k - 1 = j$ to get
+In the first summation on the right, we use $$k - 1 = j$$ to get
 
 $$
 	\sum_{k = - \infty}^{\infty} u_{k - 1} z^{-k} = 
@@ -122,10 +121,10 @@ $$
 	H(z) = \frac{U(z)}{E(z)} = \frac{T}{2} \frac{1 + z^{-1}}{1 - z^{-1}} .
 $$
 
-A transfer function is a fraction of two polynomials in $z$. Similar to the continuous case, poles and zeros are defined for discrete transfer functions.
-It is easy to see that $z^{-1}$ implements a delay of one sample time. This can also easily be proved by deriving the transfer function for the difference equation $u_k = e_{k - 1}$.
+A transfer function is a fraction of two polynomials in $$z$$. Similar to the continuous case, poles and zeros are defined for discrete transfer functions.
+It is easy to see that $$z^{-1}$$ implements a delay of one sample time. This can also easily be proved by deriving the transfer function for the difference equation $$u_k = e_{k - 1}$$.
 
-# Canonical Forms
+## Canonical Forms
 Discrete transfer functions can also be represented by block diagrams. To reduce a discrete transfer function to a block diagram, we take a look at two canonical forms.
 
 ## Control Canonical Form

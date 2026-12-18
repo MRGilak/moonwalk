@@ -3,12 +3,11 @@ layout: note
 tags:
   - "Computer Science"
   - "Algorithms"
+  - "algorithm"
 title: "Algorithms"
 date: 2025-08-19
 excerpt: "Algorithms are sets of steps for computer programs to accomplish tasks. They include techniques like sorting and searching."
 ---
-
-#algorithm #computer-science 
 
 In computer science, an algorithm is a set of steps for a computer program to accomplish a task.
 I am gathering a list of notes that explore the world of algorithms. As of now, these are the notes:

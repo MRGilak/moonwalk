@@ -37,8 +37,6 @@
     {% include toggle_theme_js.html %}
   {% endif %}
 
-  {%- include custom_head.html -%}
-
     <!-- MathJax support (lazy-loaded only when the page contains math) -->
   {%- assign _math_hint = page.content | strip_html -%}
   {%- if _math_hint contains '$' or _math_hint contains '\(' or _math_hint contains '$$' -%}

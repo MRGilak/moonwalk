@@ -11,6 +11,6 @@ home_sections:
   - featured
 ---
 
-I will shortly add my studies related to parameter identification in quadrupedal robots, and the simulations I have done (I am just a bit busy at the moment).
+The controllers and estimators of our quadruped are all model-based, so the quality of the model matters. [System Identification for Quadrupeds](/notes/Robotics/Quadrupedal Robot/System Identification for Quadrupeds) gives a short overview. I'll add our own experiments as they progress.
 
 {% include video.html src="/assets/Projects/project-thumbnails/system_identification.mp4" autoplay=true aspect="2560 / 720" %}

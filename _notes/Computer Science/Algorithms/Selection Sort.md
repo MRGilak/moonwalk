@@ -3,12 +3,11 @@ layout: note
 tags:
   - "Computer Science"
   - "Algorithms"
+  - "algorithm"
 title: "Selection Sort"
 date: 2025-08-19
 excerpt: "Selection sort is an algorithm that sorts arrays by iteratively finding and swapping the smallest element. It has a running time of Θ(n^2) in all cases."
 ---
-
-#algorithm #computer-science 
 
 There are many different ways to sort an array. Here's a simple one, called _**selection sort**_:
 1. Find the smallest element. Swap it with the first element.
@@ -39,7 +38,7 @@ def selection_sort(arr):
 
 Function `findMinIndex` finds the index of the minimum element in the remaining subarray and function `Swap` swaps the two elements of the array.
 
-Running time of the `findMinIndex` is some constant times $\frac{n^2}{2} + \frac{n}{2}$, or $\Theta (n^2)$ in all cases. Running time of swap and the rest of the code is $\Theta (n)$ each. Therefore, the overall running time of the selection sort algorithm is $\Theta (n^2)$.
+Running time of the `findMinIndex` is some constant times $$\frac{n^2}{2} + \frac{n}{2}$$, or $$\Theta (n^2)$$ in all cases. Running time of swap and the rest of the code is $$\Theta (n)$$ each. Therefore, the overall running time of the selection sort algorithm is $$\Theta (n^2)$$.
 
 To continue learning about algorithms, continue [here](/notes/Computer Science/Algorithms/Insertion Sort/) to learn about insertion sort or [here](/notes/Computer Science/Algorithms/Recursive Algorithms/) to learn about recursive algorithms.
 

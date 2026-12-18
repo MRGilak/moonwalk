@@ -1,7 +1,6 @@
 #!/bin/sh
 
-bundle exec jekyll serve
-
+bundle exec jekyll serve --host 0.0.0.0 --port 4000
 
 # use this for spell-check
 # npx --yes cspell --config .cspell.json "**/*.md" "**/*.html" "_config.yml" "_data/**/*.yml"

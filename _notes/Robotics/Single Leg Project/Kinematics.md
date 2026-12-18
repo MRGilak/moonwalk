@@ -8,8 +8,6 @@ date: 2026-03-01
 excerpt: "Kinematics involves defining joint angles and deriving equations of motion. It relates joint velocities to end effector velocities through the Jacobian matrix."
 ---
 
-#Robotics 
-
 The [single leg project](/notes/Robotics/Single Leg Project/Single Leg Project/) requires working with frames, defining angles and deriving kinematics and dynamics. Dynamics of the robot are derived [here](/notes/Robotics/Single Leg Project/Mathematical Modeling of a Single Leg Robot/). Kinematics will be derived here.
 We define the hip angle and the knee angle as in the image below.
 ![kinematics.jpg](/assets/Robotics/Single Leg Project/kinematics.jpg)

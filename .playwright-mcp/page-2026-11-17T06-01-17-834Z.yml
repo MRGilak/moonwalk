@@ -27,7 +27,7 @@
           - paragraph [ref=f2e22]: Welcome to my personal site, where I write about my projects and share my notes.
           - paragraph [ref=f2e23]:
             - emphasis [ref=f2e24]: “The book of nature is written in the language of mathematics.”
-            - text: — Galileo Galilei
+            - text:  - Galileo Galilei
         - heading "My Projects" [level=2] [ref=f2e25]
         - list [ref=f2e26]:
           - listitem [ref=f2e27]:

@@ -7,8 +7,6 @@ date: 2026-03-26
 excerpt: "Electronics involves the study of semi-conductors and transistors. Key topics include PN junctions, bipolar transistors, and transistor characteristics."
 ---
 
-#Electronics 
-
 To keep things clean and sorted, I've broken the notes into proper-size notes. These notes explain the basics of electronics in an easy-to-understand way. To better understand the notes, I recommend you read them in order.
 - [Semi-Conductors](/notes/Electronics/Semi-Conductors/)
 - [PN Junction](/notes/Electronics/PN Junction/)

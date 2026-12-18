@@ -3,12 +3,12 @@ layout: note
 tags:
   - "Computer Science"
   - "Reinforcement Learning"
+  - "RL"
+  - "Learning"
 title: "Reinforcement Learning"
 date: 2025-09-19
 excerpt: "Reinforcement learning involves maximizing a numerical reward signal. It is a field that studies problems and solution methods for learning optimal actions."
 ---
-
-#RL #Learning #computer-science 
 
 Reinforcement Learning (RL) is simultaneously a problem, a class of solution methods that work well on the class of problems, and the field that studies these problems and their solution methods. Reinforcement learning problems involve learning what to do so as to maximize a numerical reward signal.
 

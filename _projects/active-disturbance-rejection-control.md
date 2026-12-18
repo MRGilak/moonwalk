@@ -18,14 +18,23 @@ home_sections:
 
 This repository contains Python, C++, MATLAB, and Simulink implementation of Active Disturbance Rejection Control with Extended State Observer (ESO), Tracking Differentiator (TD), input delay compensation, control saturation, and support for optional use of the cascaded structure.
 
-I've summarized a comprehensive note on the theoretical background of _active disturbance rejection controller_ and _tracking differentiators_. You can find it in [this section](#theoretical-background) (I'll add the cascaded ADRC documentation as soon as possible).
+I've summarized a comprehensive note on the theoretical background of _actve disturbance rejection controller_ and _tracking differentiators_. You can find it in [here](/docs/theory.md). A brief explanation of the cascaded ESO is given below.
 
 __Note__: Important notes for the Python, C++, Matlab, and Simulink implementations are given after the introduction!
 
-__New__: _Cascaded ADRC_ is now supported for all the environments as well.
+__New__: _Cascaded ESO ADRC_ is now supported for all the environments as well.
+
+---
+## Cascaded ESO
+
+In the cascaded version, more than one ESO is used in series. The first ESO
+estimates the plant states and the total disturbance. The next ESO receives
+the previous ESO estimate and estimates the remaining disturbance. The
+disturbance used by the controller is the sum of the disturbance estimates
+from all ESO layers. The state estimates used for control can come from any of the ESOs.
  
 ---
-# Demo
+## Demo
 
 Here are some figures showing the controller in action, in presence of time-varying reference signal, input delay, input saturation, etc.
 
@@ -40,7 +49,7 @@ Here are some figures showing the controller in action, in presence of time-vary
 ---
 Please pay attention to the following:
 
-# Python
+## Python
 __Note__: Good news! You can install the Python implementation using
 ``` bash
 pip install adrc
@@ -57,16 +66,27 @@ __Note__: To be able to use all the Python codes, especially the demo script, yo
 - matplotlib     (only needed for the demo)
 - python-control (only needed for the demo)
 
-# Simulink
+## C++
+
+The C++ implementation uses CMake. From the project root, configure, build,
+and run the tests with:
+
+``` bash
+cmake -S cpp/adrc -B cpp/adrc/build
+cmake --build cpp/adrc/build --config Release
+ctest --test-dir cpp/adrc/build -C Release --output-on-failure
+```
+
+## Simulink
 Discrete controller implementations are available for first and second-order systems in simulink. There is also a continuous-time implementation for second-order systems. Continuous-time first-order systems will be added as well.
 Please pay attention to the following:
-- The model settings in all cases is set to _variable step_ solver. I do encourage using this option, unless there is a specific system you are working with and you know what you are doing.
+- The model settings in all cases is set to _variable step_ solver. I do encourage using this option, unless there is a specfic system you are working with and you know what you are doing.
 - In discrete-time simulations, it is necessary that you change the sample time not only where you pass it to the controller, but also in the two or three (depending on the system order) delay blocks that are present in the observer block. I am looking into a way to circumvent this, but for now, you have to change them manually.
 - I have added support for first-order and second-order _cascaded ADRC_ as well. You can compare their performance against the standard ADRC in the two simulink files.
-- The Simulink files are generated using MATLAB 2025b. If you have an older version and need the files, you can contact me to export them for you. I will add automatic support for older versions as well in the future. You can contact me via email at _mrgilak02@gmail.com_, but I might not be able to respond quickly due to frequent internet shutdowns in Iran :)
+- The Simulink files are generated using MATLAB 2025b. If you have an older version and need the files, you can contact me to export them for you. I will add automatic support for older versions as well in the future. You can caontact me via email at _mrgilak02@gmail.com_, but I might not be able to respond quickly due to frequent internet shutdowns in Iran :)
 
-# MATLAB
-You can take a look at [this file](https://github.com/MRGilak/Active-Disturbance-Rejection-Controller/blob/main/docs/matlab_docs.md) to see how the code works. 
+## MATLAB
+You can take a look at [this file](/docs/matlab_docs.md) to see how the code works.
 
 **_Note_**: I have tried to use the same names in MATLAB, Python, and C++; however, I still feel it's necessary to add proper documentation for each. This is in the [TODOs](#todos).
 
@@ -85,11 +105,11 @@ Consider an nth-order SISO system:
 $$y^{(n)} = f(y, \dot{y}, \ldots, y^{(n-1)}, w(t)) + b_0 u$$
 
 where:
-- $y$ is the system output
-- $u$ is the control input
-- $b_0$ is the control gain (nominal)
-- $f(\cdot)$ represents the total disturbance (internal dynamics + external disturbances)
-- $w(t)$ represents external disturbances
+- $$y$$ is the system output
+- $$u$$ is the control input
+- $$b_0$$ is the control gain (nominal)
+- $$f(\cdot)$$ represents the total disturbance (internal dynamics + external disturbances)
+- $$w(t)$$ represents external disturbances
 
 ### State-Space Form
 
@@ -112,7 +132,7 @@ Basically, Active Disturbance Rejection Controller (ADRC) sees the whole system 
 
 ### Extended State Observer (ESO)
 
-To estimate both the states and the total disturbance $f$, we augment the state vector with $x_{n+1} = f$ (assuming $\dot{f} \approx 0$):
+To estimate both the states and the total disturbance $$f$$, we augment the state vector with $$x_{n+1} = f$$ (assuming $$\dot{f} \approx 0$$):
 
 $$\begin{aligned}
 \dot{x}_1 &= x_2 \\
@@ -150,11 +170,11 @@ The ESO is designed as:
 
 $$\dot{\hat{\mathbf{x}}} = \mathbf{A} \hat{\mathbf{x}} + \mathbf{B} u + \mathbf{L}(y - \hat{y})$$
 
-where $\mathbf{L} = [l_1, l_2, \ldots, l_{n+1}]^T$ is the observer gain vector.
+where $$\mathbf{L} = [l_1, l_2, \ldots, l_{n+1}]^T$$ is the observer gain vector.
 
 ### Observer Gain Selection
 
-The observer gains are selected using bandwidth parameterization. We place all observer poles at $s = -\omega_o$ where $\omega_o$ is the observer bandwidth:
+The observer gains are selected using bandwidth parameterization. We place all observer poles at $$s = -\omega_o$$ where $$\omega_o$$ is the observer bandwidth:
 
 $$\det(sI - (\mathbf{A} - \mathbf{L}\mathbf{C})) = (s + \omega_o)^{n+1}$$
 
@@ -197,7 +217,7 @@ l_5 &= \omega_o^5
 The observer bandwidth is typically chosen as:
 $$\omega_o = k_{ob} \cdot \omega_c$$
 
-where $\omega_c = -s_{cl}$ and $s_{cl} = \frac{-4}{T_{settle}}$ (for the first-order system) is the desired closed-loop pole location, and $k_{ob}$ is a multiplier (typically 5-20). $s_{cs}$ is usually selected as to make the closed-loop system critically damped.
+where $$\omega_c = -s_{cl}$$ and $$s_{cl} = \frac{-4}{T_{settle}}$$ (for the first-order system) is the desired closed-loop pole location, and $$k_{ob}$$ is a multiplier (typically 5-20). $$s_{cs}$$ is usually selected as to make the closed-loop system critically damped.
 
 ### Discrete-Time ESO
 
@@ -211,11 +231,11 @@ For numerical stability, we compute:
 
 $$\mathbf{B}_d = \sum_{i=1}^{n} \frac{(\Delta T)^i}{i!} \mathbf{A}^{i-1} \mathbf{B}$$
 
-The discrete observer gains are computed using pole placement in the z-domain. For a pole at $z = e^{s \Delta T}$ where $s = -\omega_o$:
+The discrete observer gains are computed using pole placement in the z-domain. For a pole at $$z = e^{s \Delta T}$$ where $$s = -\omega_o$$:
 
 $$z_{eso} = e^{-\omega_o \Delta T}$$
 
-The discrete gains $L_d$ are selected such that the characteristic polynomial matches $(z - z_{eso})^{n+1}$.
+The discrete gains $$L_d$$ are selected such that the characteristic polynomial matches $$(z - z_{eso})^{n+1}$$.
 
 **For n=1:**
 
@@ -265,7 +285,7 @@ The control law compensates for the estimated disturbance and tracks the referen
 
 $$u_0 = \frac{1}{b_0} \left[ r^{(n)} - \sum_{i=1}^{n} k_i (r^{(i-1)} - \hat{x}_i) - \hat{x}_{n+1} \right]$$
 
-where $r$ is the reference signal and $k_i$ are the state feedback gains.
+where $$r$$ is the reference signal and $$k_i$$ are the state feedback gains.
 
 Equivalently:
 
@@ -278,11 +298,11 @@ $$\mathbf{r} = \begin{bmatrix} r \\ r^{(1)} \\ \vdots \\ r^{(n-1)} \\ r^{(n)} \e
 
 ### Controller Gain Selection
 
-The controller gains are selected by pole placement. All closed-loop poles are placed at $s = -\omega_c$:
+The controller gains are selected by pole placement. All closed-loop poles are placed at $$s = -\omega_c$$:
 
 $$\det(sI - (\mathbf{A} - \mathbf{B}\mathbf{K}^T)) = (s + \omega_c)^n$$
 
-where $\omega_c = \frac{-4}{T_{settle}}$ for a desired settling time $T_{settle}$.
+where $$\omega_c = \frac{-4}{T_{settle}}$$ for a desired settling time $$T_{settle}$$.
 
 For an nth-order system:
 
@@ -290,15 +310,15 @@ $$k_i = \binom{n}{i} \omega_c^i, \quad i = 1, 2, \ldots, n$$
 
 **Examples:**
 
-For n=2: $k_1 = 2\omega_c$, $k_2 = \omega_c^2$
+For n=2: $$k_1 = 2\omega_c$$, $$k_2 = \omega_c^2$$
 
-For n=3: $k_1 = 3\omega_c$, $k_2 = 3\omega_c^2$, $k_3 = \omega_c^3$
+For n=3: $$k_1 = 3\omega_c$$, $$k_2 = 3\omega_c^2$$, $$k_3 = \omega_c^3$$
 
 ### Tracking Differentiator (TD)
 
 When reference derivatives are not available, a Tracking Differentiator is used to estimate them from the reference signal. Five TD methods are implemented:
 
-#### 1. Euler-based TD
+### 1. Euler-based TD
 Low-pass filter with numerical differentiation:
 
 $$\begin{aligned}
@@ -306,61 +326,61 @@ y_f[k] &= a \cdot y_f[k-1] + (1-a) \cdot r[k] \\
 \dot{y}_f[k] &= \frac{y_f[k] - y_f[k-1]}{\Delta T}
 \end{aligned}$$
 
-Parameter: $a \in (0,1)$ (filter coefficient)
+Parameter: $$a \in (0,1)$$ (filter coefficient)
 
-#### 2. Time-Optimal Differentiator (TOD)
+### 2. Time-Optimal Differentiator (TOD)
 
 $$\begin{aligned}
 \dot{v}_1 &= v_2 \\
 \dot{v}_2 &= -r \cdot \text{sign}\left( v_1 - r + \frac{v_2 |v_2|}{2r} \right)
 \end{aligned}$$
 
-Parameter: $r > 0$ (convergence rate)
+Parameter: $$r > 0$$ (convergence rate)
 
-#### 3. Linear Differentiator (LD)
+### 3. Linear Differentiator (LD)
 
 $$\begin{aligned}
 \dot{v}_1 &= v_2 - \frac{v_1 - r}{\lambda} \\
 \dot{v}_2 &= -\frac{2(v_1 - r)}{\lambda}
 \end{aligned}$$
 
-Parameter: $\lambda > 0$ (bandwidth)
+Parameter: $$\lambda > 0$$ (bandwidth)
 
-#### 4. Robust Exact Differentiator (RED)
+### 4. Robust Exact Differentiator (RED)
 
 $$\begin{aligned}
 \dot{v}_1 &= v_2 - \lambda_1 |e|^{0.5} \text{sign}(e) \\
 \dot{v}_2 &= -\lambda_2 \text{sign}(e)
 \end{aligned}$$
 
-where $e = v_1 - r$
+where $$e = v_1 - r$$
 
-Parameters: $\lambda_1, \lambda_2 > 0$
+Parameters: $$\lambda_1, \lambda_2 > 0$$
 
-#### 5. Improved Nonlinear TD (INTD)
+### 5. Improved Nonlinear TD (INTD)
 
 $$\begin{aligned}
 \dot{v}_1 &= v_2 \\
 \dot{v}_2 &= -r^2 \tanh\left( \frac{\beta v_1 - (1-\alpha) r}{\gamma} \right) - r v_2
 \end{aligned}$$
 
-Parameters: $\alpha \in [0,1]$, $\beta, \gamma, r > 0$
+Parameters: $$\alpha \in [0,1]$$, $$\beta, \gamma, r > 0$$
 
-All TDs are integrated using forward Euler with sample time $\Delta T$.
+All TDs are integrated using forward Euler with sample time $$\Delta T$$.
 
 ### Input Delay Compensation
 
-When the system has input delay $\tau$, the actual plant input is $u(t-\tau)$. The ESO is modified to use the delayed control signal:
+When the system has input delay $$\tau$$, the actual plant input is $$u(t-\tau)$$. The ESO is modified to use the delayed control signal:
 
 $$\hat{\mathbf{x}}[k] = \mathbf{A}_d \hat{\mathbf{x}}[k-1] + \mathbf{B}_d u[k-1-d] + \mathbf{L}_d y[k]$$
 
-where $d = \lfloor \tau / \Delta T \rfloor$ is the delay in samples.
+where $$d = \lfloor \tau / \Delta T \rfloor$$ is the delay in samples.
 
-The controller computes the current control signal, while the ESO uses the control signal from $d$ steps ago, which is the signal currently affecting the plant.
+The controller computes the current control signal, while the ESO uses the control signal from $$d$$ steps ago, which is the signal currently affecting the plant.
 
 ### Control Saturation
 
-When control saturation limits $[u_{min}, u_{max}]$ exist, the control signal is saturated:
+When control saturation limits $$[u_{min}, u_{max}]$$ exist, the control signal is saturated:
 
 $$u = \begin{cases}
 u_{max} & \text{if } u_0 > u_{max} \\
@@ -368,11 +388,14 @@ u_{min} & \text{if } u_0 < u_{min} \\
 u_0 & \text{otherwise}
 \end{cases}$$
 
-The saturated control signal $u$ is fed back to the ESO to maintain consistency between the ESO's prediction and the actual plant input.
+The saturated control signal $$u$$ is fed back to the ESO to maintain consistency between the ESO's prediction and the actual plant input.
 
-## Cascaded ADRC
+---
+## TODOs
 
-By cascaded ADRC in this repo, I mean cascaded ESO ADRC, which has two observers in series with each other. The first observer estimates the bulk of the total disturbance, and the second observer tries to estimate the remaining disturbance. In the code, the states of the first and second observer are shown by $z$ and $m$, respectively.
+ - [x] add theoretical background for cascaded ADRC
+ - [x] add a script to compare MATLAB and Simulink's output for any possible differences
+ - [ ] add support for multiple generations of older Simulink versions (distant future!)
 
 ---
 This repo is maintained by [me](https://github.com/MRGilak). Contributions are welcome as well. 

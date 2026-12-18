@@ -7,4 +7,9 @@ home_sections:
   - featured
 ---
 
-I'll gradually add my notes on contact estimation, state estimation and control of the quadrupedal robot we're working on. For now, you can take a look at my [notes regarding a single leg robot](/notes/Robotics/Single Leg Project/Single Leg Control/) or take a look at the few notes available for the [quadrupedal project](/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project) :)
+These are my notes on the control, estimation and contact detection of the quadrupedal robot we're working on. The project started with a [single leg robot](/notes/Robotics/Single Leg Project/Single Leg Control/); the overview is in the [quadrupedal project note](/notes/Robotics/Quadrupedal Robot/Quadrupedal Robot Project).
+
+- **Control:** [Model Predictive Control](/notes/Robotics/Quadrupedal Robot/Model Predictive Control for Quadrupeds), [Whole-Body Control](/notes/Robotics/Quadrupedal Robot/Whole-Body Control for Quadrupeds), [Gait Scheduling](/notes/Robotics/Quadrupedal Robot/Gait Scheduling)
+- **Estimation:** [State Estimation](/notes/Robotics/Quadrupedal Robot/State Estimation for Quadrupeds), [Contact Detection](/notes/Robotics/Quadrupedal Robot/Contact Detection/Contact Detection) with the [Generalized Momentum](/notes/Robotics/Quadrupedal Robot/Contact Detection/Generalized Momentum Contact Estimation) and [IMM](/notes/Robotics/Quadrupedal Robot/Contact Detection/Interacting Multiple Model Contact Estimation) approaches
+- **Modeling:** [System Identification](/notes/Robotics/Quadrupedal Robot/System Identification for Quadrupeds)
+- **Updates:** [Quadruped Gaits in MuJoCo](/notes/Robotics/Quadrupedal Robot/Quadruped Gaits in MuJoCo), [First Tests on the Unitree Go2](/notes/Robotics/Quadrupedal Robot/First Tests on the Unitree Go2)

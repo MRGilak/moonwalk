@@ -10,7 +10,7 @@ home_sections:
 
 This page includes explanations related to our inverse optimal control paper in ICCIA 2025.
 
-# Model-Free Inverse Optimal Control via Dynamic Linearization
+## Model-Free Inverse Optimal Control via Dynamic Linearization
 
 **Authors:** Mohammadreza Gilak, Raziyeh Mehraban, Behzad Ahi, Mohammad Saleh Tavazoei  
 **Venue:** 11th International Conference on Control, Instrumentation and Automation (ICCIA), 2025

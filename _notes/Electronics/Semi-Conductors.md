@@ -7,8 +7,6 @@ date: 2026-03-12
 excerpt: "Semi-conductors are materials with a variable number of free charges, controlled by a process called doping. They have properties between conductors and insulators."
 ---
 
-#Electronics 
-
 Basically, conductors are materials that are full of free charges that are capable of moving around. When an electric field is applied to a conductor, a current is formed and the free charges move along (or in the opposite direction of) the field.
 Similarly, insulators are materials that do not have (or have very few) free charges. No current is induced in an insulator when an electric field is applied to it.
 Semi-conductors are what lies in between. They are materials whose number of free charges we can change using a procedure called _doping_. In this procedure, the semi-conductor is heated and impurities are inserted into the material. We can control the level of conductivity of the material by changing the heat and the doping of impurities.

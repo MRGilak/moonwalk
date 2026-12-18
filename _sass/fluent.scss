@@ -1156,7 +1156,7 @@ a.hero__eyebrow::after { display: none !important; }
 @media print {
   .app-bar, .app-bar__scrim, .fluent-aurora, #parallax-bg, .back-to-top, .reading-progress-bar,
   .note-toc, .note-pager, .note-related, .note-connections, .project-related, .project-more,
-  .ai-summary-container, .ai-summary-note, .credits, .skip-link, .theme-toggle, .hero__glance,
+  .credits, .skip-link, .theme-toggle, .hero__glance,
   .project-links, .palette-trigger, .control-demo { display: none !important; }
   html, body { background: #fff !important; color: #000 !important; }
   html, body { --text: #111; --text-strong: #000; --headings: #000; --links: #1d4ed8; }

@@ -3,12 +3,12 @@ layout: note
 tags:
   - "Computer Science"
   - "Reinforcement Learning"
+  - "RL"
+  - "Learning"
 title: "Introduction to Reinforcement Learning"
 date: 2026-03-06
 excerpt: "Reinforcement Learning (RL) involves learning to maximize a numerical reward signal."
 ---
-
-#RL #Learning #computer-science 
 
 This note is almost entirely based on the book [Reinforcement Learning: An Introduction by Sutton](https://epubs.siam.org/doi/pdf/10.1137/21N975254#page=7). I highly encourage reading the book itself for more detailed information and clear explanations. 
 
@@ -23,7 +23,7 @@ There are important differences between different types of learning.
 - _Reinforcement learning_ on the other hand is trying to maximize a reward signal instead of trying to find hidden structure.
 Having an explicit goal and dealing with the exploration-exploitation trade-off are of the most important aspects of RL.
 
-# Elements of Reinforcement Learning
+## Elements of Reinforcement Learning
 The four main sub-elements of a reinforcement learning systems are a _policy_, a _reward signal_ , a _value function_, and, optionally, a _model of the environment_.
 1. A _policy_ defines the agent’s way of behaving at a given time. Roughly speaking, a policy is a mapping from perceived states of the environment to actions taken in those states.
 2. A _reward_ signal defines the goal in an RL problem. The agent’s only objective is to maximize the total reward it receives over the long run.
